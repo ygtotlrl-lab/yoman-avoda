@@ -85,14 +85,15 @@ function pendArc(k) { return pendHas(PK_ARC + k); }
 
 // החי והארכיון ממוזגים יחד — רשומה שעוברת לארכיון היא אותה שורה בדגל אחר, ומיזוג פר-דגל היה מחזיר את עותקה החי לצד הארכיוני.
 // הסימון בשני המפתחות — רשומה שעברה לארכיון נושאת ⏳ בקידומת הארכיון, ועריכה שקדמה לה — בקידומת החי.
-function mergeEntries(local, remote) {
+function mergeEntries(local, remote, full) {
   return mergeCore(local, remote, { isPending: function (k) { return pendEntry(k) || pendArc(k); },
-                                    pendKey: function (k, r) { return (r && r.archived ? PK_ARC : PK_ENTRY) + k; } });
+                                    pendKey: function (k, r) { return (r && r.archived ? PK_ARC : PK_ENTRY) + k; }, full: !!full });
 }
 
 // הזיכרון מתפצל בדגל שעל הרשומה שניצחה — archived נוסע עם הרשומה, ולא עם הרשימה שבה ישבה.
-function yaAdoptRows(remote) {
-  var all = mergeEntries(S.ENTRIES.concat(S.ARCHIVE), remote);
+// full — שתי המשיכות (החי והארכיון) הצליחו: רק אז היעדרות בענן היא ראיה שהשורה לא עלתה.
+function yaAdoptRows(remote, full) {
+  var all = mergeEntries(S.ENTRIES.concat(S.ARCHIVE), remote, full);
   S.ENTRIES = yaSortRows(false, all.filter(function (r) { return r && !r.archived; }));
   S.ARCHIVE = yaSortRows(true, all.filter(function (r) { return r && r.archived; }));
 }
@@ -544,7 +545,7 @@ async function yaPullFromCloud() {
     var _rowsA = await yaRowsGet(true);
     if (ctxStale(_ep)) { console.warn('[sync] ההקשר התחלף באמצע — המשיכה נעצרה'); return; }
     if (_rowsE.ok || _rowsA.ok) {
-      yaAdoptRows([].concat(_rowsE.ok ? _rowsE.data : [], _rowsA.ok ? _rowsA.data : []));
+      yaAdoptRows([].concat(_rowsE.ok ? _rowsE.data : [], _rowsA.ok ? _rowsA.data : []), _rowsE.ok && _rowsA.ok);
       yaMirrorRows();
       pullRender(shell.renderLog);
       console.log("[sync] merged, entries=" + liveOnly(S.ENTRIES).length + ", archived=" + liveOnly(S.ARCHIVE).length);

@@ -331,7 +331,7 @@ async function syncFromCloud() {
     if (!_rowsA.ok) failed.push('ארכיון');
     // מיזוג אחד על שני הדגלים, והמראה נכתבת אחריו; הדחיפה מעלה רק את המסומן ⏳ — שורה שלא סומנה אינה נשלחת.
     if (_rowsE.ok || _rowsA.ok) {
-      yaAdoptRows([].concat(_rowsE.ok ? _rowsE.data : [], _rowsA.ok ? _rowsA.data : []));
+      yaAdoptRows([].concat(_rowsE.ok ? _rowsE.data : [], _rowsA.ok ? _rowsA.data : []), _rowsE.ok && _rowsA.ok);
       yaMirrorRows();
       if (S.ENTRIES.length || S.ARCHIVE.length) pushTable(YA_ROWS_TABLE);
     }
