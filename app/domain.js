@@ -86,7 +86,8 @@ function pendArc(k) { return pendHas(PK_ARC + k); }
 // החי והארכיון ממוזגים יחד — רשומה שעוברת לארכיון היא אותה שורה בדגל אחר, ומיזוג פר-דגל היה מחזיר את עותקה החי לצד הארכיוני.
 // הסימון בשני המפתחות — רשומה שעברה לארכיון נושאת ⏳ בקידומת הארכיון, ועריכה שקדמה לה — בקידומת החי.
 function mergeEntries(local, remote) {
-  return mergeCore(local, remote, { isPending: function (k) { return pendEntry(k) || pendArc(k); } });
+  return mergeCore(local, remote, { isPending: function (k) { return pendEntry(k) || pendArc(k); },
+                                    pendKey: function (k, r) { return (r && r.archived ? PK_ARC : PK_ENTRY) + k; } });
 }
 
 // הזיכרון מתפצל בדגל שעל הרשומה שניצחה — archived נוסע עם הרשומה, ולא עם הרשימה שבה ישבה.
