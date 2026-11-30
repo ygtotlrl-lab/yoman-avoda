@@ -85,16 +85,16 @@ grant all on table public.ya_users to service_role;
 
 alter table public.ya_entries enable row level security;
 drop policy if exists ya_entries_users on public.ya_entries;
-create policy ya_entries_users on public.ya_entries as permissive for all to authenticated using (ya_is_user()) with check (ya_is_user());
+create policy ya_entries_users on public.ya_entries as permissive for all to authenticated using ((select ya_is_user())) with check ((select ya_is_user()));
 alter table public.ya_settings_ramataviv enable row level security;
 drop policy if exists ya_settings_ramataviv_users on public.ya_settings_ramataviv;
-create policy ya_settings_ramataviv_users on public.ya_settings_ramataviv as permissive for all to authenticated using (ya_is_user()) with check (ya_is_user());
+create policy ya_settings_ramataviv_users on public.ya_settings_ramataviv as permissive for all to authenticated using ((select ya_is_user())) with check ((select ya_is_user()));
 alter table public.ya_settings_rishon enable row level security;
 drop policy if exists ya_settings_rishon_users on public.ya_settings_rishon;
-create policy ya_settings_rishon_users on public.ya_settings_rishon as permissive for all to authenticated using (ya_is_user()) with check (ya_is_user());
+create policy ya_settings_rishon_users on public.ya_settings_rishon as permissive for all to authenticated using ((select ya_is_user())) with check ((select ya_is_user()));
 alter table public.ya_users enable row level security;
 drop policy if exists ya_users_select on public.ya_users;
-create policy ya_users_select on public.ya_users as permissive for select to authenticated using (ya_is_user() and login = lower(auth.jwt() ->> 'email'));
+create policy ya_users_select on public.ya_users as permissive for select to authenticated using ((select ya_is_user()) and login = lower((select auth.jwt()) ->> 'email'));
 
 drop trigger if exists ya_entries_history on public.ya_entries;
 create trigger ya_entries_history AFTER INSERT OR DELETE OR UPDATE ON public.ya_entries FOR EACH ROW EXECUTE FUNCTION sh_history_log('client_id');
