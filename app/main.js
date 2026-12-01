@@ -1,15 +1,15 @@
 // app/main.js — העלייה, בחירת הישיבה, מפת הפעולות והניווט
 import { appConfigure, dayToday, getDeviceId, kvParse } from '../core/util.js';
-import { ctxEpoch, ctxStale, ctxSwitch, eraKeys, idEq, pendAlertDismiss, pendCount, pendForget,
+import { ctxEpoch, ctxStale, ctxSwitch, eraKeys, idEq, pendCount, pendForget,
          plForget, pushTable, runSave } from '../core/sync.js';
 import { lsGet, lsOpen, lsRemove, lsSet } from '../core/storage.js';
 import { logAwait } from '../core/backup.js';
 import { bootRun } from '../core/boot-run.js';
-import { actWire, closeAsk, closeModal, comboFocus, comboInput, comboMake, comboMore, comboPick, dragCancel, dragDown, dragMove, dragUp, esc, modalDismiss,
-         openModal, pullRender, shellBare, swApply, swHideUpdate, toast } from '../core/ui.js';
+import { actWire, alertClose, closeAsk, closeModal, comboFocus, comboInput, comboMake, comboMore, comboPick, dragCancel, dragDown,
+         dragMove, dragUp, esc, modalDismiss, openModal, pullRender, shellBare, swApply, swHideUpdate, toast } from '../core/ui.js';
 import { hebrewDate } from '../core/hebrew.js';
 import { CATS_RESET_KEY, MSG_ALREADY_AT, MSG_BOOT_FAIL, MSG_DAY_ARCHIVED, MSG_OFFLINE_LOCAL,
-         MSG_SWITCH_YESHIVA, MSG_SYNCED, MSG_SYNC_FAIL_LOCAL, MSG_SYNC_LOAD_FAIL, MSG_SYNC_PARTIAL,
+         MSG_SWITCH_YESHIVA, MSG_SYNCED, MSG_SYNC_FAIL_LOCAL, MSG_SYNC_PARTIAL,
          MSG_YESHIVA_UNKNOWN, PK_ARC, PK_ENTRY, PK_SET, YA_ROWS_TABLE,
          YESHIVOT } from './constants.js';
 import { S, shell } from './state.js';
@@ -213,8 +213,7 @@ var DOM_ACTIONS = {
   'task-more':           function () { toggleTaskAll(); },
   'pick-sub':            function (el) { pickSub(el.dataset.sub, el); },
   // התראות התשתית נבנות ב-JS — לכן הן מנותבות במפה ולא במאזין ישיר על הכפתור.
-  'ls-alert-close':      function () { var el = document.getElementById('ls-alert'); if (el) el.remove(); },
-  'pend-alert-ok':       function () { pendAlertDismiss(); },
+  'alert-close':         function (el) { alertClose(el); },
   'entry-edit':     function (el) { editEntry(el.getAttribute('data-id')); },
   'entry-del':      function (el) { delEntry(el.getAttribute('data-id')); },
   'entry-save':     function (el) { return runSave(function () { return saveEntry(el.getAttribute('data-id')); }); },
@@ -438,16 +437,8 @@ function startApp() {
   buildCatGrid();
   buildSubBtns();
   renderLog();
-  function trySync(attempt) {
-    if (typeof supabase !== 'undefined') {
-      syncFromCloud();
-    } else if (attempt < 10) {
-      setTimeout(function(){ trySync(attempt + 1); }, 1000);
-    } else {
-      toast(MSG_SYNC_LOAD_FAIL, 2000, 'warn');
-    }
-  }
-  setTimeout(function(){ trySync(0); }, 1500);
+  // בלי ספריית החיבור — מסך השגיאה של שומר העלייה (core/boot.js), ולא ניסיונות חוזרים כאן.
+  if (typeof supabase !== 'undefined') syncFromCloud();
 }
 
 // ערך פגום במראה נטען ריק ואינו מפיל את העלייה — mirrorLoadOne מסננת, והענן ממלא.
