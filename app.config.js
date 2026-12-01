@@ -22,11 +22,9 @@ self.APP = Object.freeze({
     url: 'https://ygtotlrl-lab.github.io/yoman-avoda/',
     // משפט שלם ולא שם בלבד — הפועל מתאים למין השם
     offlineLine: 'יומן עבודה לא הצליח להתחבר.',
-    // צבע כפתור הניסיון החוזר בדף האופליין של המעטפת
-    accent: '#2563eb',
     // לעולם אינו יורד — בלי קידום המכשיר המותקן אינו מקבל את ה-APK החדש.
-    versionCode: 46,
-    versionName: '23.0',
+    versionCode: 47,
+    versionName: '23.1',
     launcherBg: { kind: 'solid', color: '#3A6BBE' },
     // אפליקציות אחרות שקישור intent: רשאי לפתוח — שם ⟵ חבילה; ריק — המעטפת אינה פותחת אף אחת
     launch: {},
