@@ -251,14 +251,14 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .day-chip{background:var(--card-2);color:var(--text-2);border:1.5px solid var(--border);border-radius:var(--r-3);padding:var(--sp-3) 0;text-align:center;font-size:var(--fs-1);
   font-family:'Heebo',sans-serif;font-weight:700;cursor:pointer;transition:all var(--dur-3);white-space:nowrap;}
 .day-chip.active{background:var(--brand-fill);color:var(--on-brand);border-color:var(--brand-fill);box-shadow:0 2px 8px var(--shadow-brand);}
-.heb-inp{border:1.5px solid var(--border);border-radius:var(--r-4);padding:var(--sp-3) var(--sp-5);font-family:'Frank Ruhl Libre',serif;font-size:var(--fs-3);
+.heb-inp{border:1.5px solid var(--border);border-radius:var(--r-4);padding:var(--sp-3) var(--sp-5);font-family:'Heebo',sans-serif;font-size:var(--fs-3);
   font-weight:700;background:var(--card);direction:rtl;min-width:155px;flex:1;color:var(--text);}
 .heb-inp:focus{outline:none;border-color:var(--brand-ink);}
 /* שתיים, שלוש ואז ארבע עמודות — קפיצה משתיים לארבע הייתה מצמצמת את הכפתור לרוחב שבו השם נחתך. */
 .cat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--sp-3);margin-bottom:var(--sp-5);}
 .cat-btn{position:relative;overflow:hidden;border:1.5px solid var(--border);border-radius:var(--r-4);padding:var(--sp-5) var(--sp-4);font-family:'Heebo',sans-serif;font-size:var(--fs-2);font-weight:700;
   cursor:pointer;transition:all var(--dur-3);text-align:center;line-height:var(--lh-3);background:var(--card);box-shadow:0 1px 4px var(--shadow);}
-.cat-btn strong{font-size:var(--fs-4);font-family:'Frank Ruhl Libre',serif;}
+.cat-btn strong{font-size:var(--fs-4);font-family:'Heebo',sans-serif;}
 /* במסך ההזנה הצבע הוא פס עליון בלבד — הכפתור לבן והכיתוב בדיו, כדי שהמסך לא יהיה צבעוני מדי;
    הקטגוריה הנבחרת — רקע בגוון בהיר של צבעה ומסגרת בצבעה, באותו עובי (הכפתור אינו זז). */
 .cat-btn{color:var(--text);font-weight:600;padding-top:calc(var(--sp-5) + 3px);}
@@ -290,7 +290,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 /* ── כפתור ההוספה ──
    קצות המעבר קבועים בשני המצבים: --brand-ink מתבהר בכהה ולכן אינו קצה המעבר. */
 .btn-add{display:flex;align-items:center;justify-content:center;gap:var(--sp-3);width:100%;background:linear-gradient(135deg,var(--brand-fill),var(--deep-1));color:var(--on-brand);border:none;
-  border-radius:var(--radius);padding:var(--sp-5);font-family:'Frank Ruhl Libre',serif;font-size:var(--fs-4);font-weight:700;
+  border-radius:var(--radius);padding:var(--sp-5);font-family:'Heebo',sans-serif;font-size:var(--fs-4);font-weight:700;
   cursor:pointer;transition:all var(--dur-3);letter-spacing:var(--ls-2);box-shadow:0 4px 14px var(--shadow-brand);}
 /* :active בא אחרי בלוק הריחוף באותה סגוליות, ולכן אין צורך ב-!important. */
 .btn-add:active{background:linear-gradient(135deg,var(--deep-2),var(--deep-1));transform:scale(0.97);}
@@ -305,7 +305,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .entry-row{background:var(--card);border-radius:var(--r-4);padding:var(--sp-5) var(--sp-5);display:grid;grid-template-columns:auto 1fr auto;
   gap:var(--sp-4);align-items:start;margin-bottom:var(--sp-3);box-shadow:0 2px 8px var(--shadow);border:1px solid var(--border);animation:fadein var(--dur-4);}
 .entry-badge{width:28px;height:28px;border-radius:var(--r-2);display:flex;align-items:center;justify-content:center;
-  font-family:'Frank Ruhl Libre',serif;font-size:var(--fs-3);font-weight:900;flex-shrink:0;}
+  font-family:'Heebo',sans-serif;font-size:var(--fs-3);font-weight:900;flex-shrink:0;}
 .entry-body{display:flex;flex-direction:column;gap:var(--sp-1);}
 .e-main{font-size:var(--fs-3);font-weight:700;color:var(--text);}
 .e-sub{font-size:var(--fs-1);color:var(--text-2);}
@@ -353,7 +353,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .grip:active{cursor:grabbing;color:var(--brand-ink)}
 .set-hdr{display:flex;align-items:center;gap:var(--sp-4);margin-bottom:var(--sp-4);}
 .set-badge{width:30px;height:30px;border-radius:var(--r-3);display:flex;align-items:center;justify-content:center;
-  font-family:'Frank Ruhl Libre',serif;font-size:var(--fs-4);font-weight:900;flex-shrink:0;}
+  font-family:'Heebo',sans-serif;font-size:var(--fs-4);font-weight:900;flex-shrink:0;}
 .set-name-inp{flex:1;border:1.5px solid var(--border);border-radius:var(--r-3);padding:var(--sp-3) var(--sp-5);font-family:'Heebo',sans-serif;font-size:var(--fs-3);direction:rtl;color:var(--text);}
 .set-name-inp:focus{outline:none;border-color:var(--brand-ink);}
 .set-lbl{font-size:var(--fs-1);color:var(--text-3);margin-bottom:var(--sp-3);}
@@ -373,7 +373,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .set-add-inp:focus{outline:none;border-color:var(--brand-ink);}
 .btn-mini{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);background:var(--brand-fill);color:var(--on-brand);border:none;border-radius:var(--r-3);padding:var(--sp-3) var(--sp-5);font-size:var(--fs-1);cursor:pointer;white-space:nowrap;}
 .btn-save{width:100%;background:linear-gradient(135deg,var(--brand-fill),var(--deep-1));color:var(--on-brand);border:none;
-  border-radius:var(--radius);padding:var(--sp-5);font-family:'Frank Ruhl Libre',serif;font-size:var(--fs-4);font-weight:700;cursor:pointer;margin-top:var(--sp-5);transition:all var(--dur-3);}
+  border-radius:var(--radius);padding:var(--sp-5);font-family:'Heebo',sans-serif;font-size:var(--fs-4);font-weight:700;cursor:pointer;margin-top:var(--sp-5);transition:all var(--dur-3);}
 .set-edit{border:none;background:none;color:var(--brand-ink);cursor:pointer;font-size:var(--fs-1);padding:var(--sp-1) var(--sp-2)}
 .sub-add-btn{font-size:var(--fs-1);padding:var(--sp-2) var(--sp-4);white-space:nowrap}
 .sub-add-inp{font-size:var(--fs-1)}
@@ -493,3 +493,5 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .inf-plain{table-layout:auto}
 .inf-plain th:first-child,.inf-plain td:first-child{width:2.5em;white-space:nowrap}
 .inf-plain td:nth-child(2){font-weight:700;white-space:nowrap}
+/* כותרות החלונות — Frank Ruhl Libre, כמו שאר הכותרות (שם המסך וכותרות הכרטיסים); כפתורים, שדות ותגיות — Heebo */
+.sheet-hd h3{font-family:"Frank Ruhl Libre",serif}
