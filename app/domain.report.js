@@ -1,6 +1,7 @@
 // app/domain.report.js — הדוח היומי: בנייה, רינדור ושיתוף כתמונה
 import { esc, openModal, toast } from '../core/ui.js';
 import { shareFiles } from '../core/share.js';
+import { errMsg } from '../core/util.js';
 import { MSG_IMG_FAIL, MSG_IMG_OFFLINE, MSG_IMG_PREP, MSG_RP_PARTS, MSG_NOTHING_TO_SHARE, MSG_NO_ROWS } from './constants.js';
 import { S } from './state.js';
 import { icon } from './icons.js';
@@ -80,7 +81,7 @@ function _rpPartsDialog(out) {
 function rpSharePart(el) {
   var f = _rpOut[Number(el.getAttribute('data-i'))];
   if (!f) return;
-  try { shareFiles([f]); } catch (e) { toast(e.message, null, 'bad'); return; }
+  try { shareFiles([f]); } catch (e) { toast(errMsg(e), null, 'bad'); return; }
   el.classList.add('is-done');
   el.innerHTML = icon('check') + '<span>' + esc(el.textContent.replace(/^שיתוף /, 'שותף: ')) + '</span>';
 }
@@ -95,7 +96,7 @@ function _shareReport(entries, date, title) {
     if (i >= n) {
       // מעטפת ישנה, בלי גשר הקבצים — ההודעה מבקשת לעדכן את האפליקציה המותקנת
       if (out.length > 1) { _rpPartsDialog(out); return; }
-      try { shareFiles(out); } catch (e) { toast(e.message, null, 'bad'); }
+      try { shareFiles(out); } catch (e) { toast(errMsg(e), null, 'bad'); }
       return;
     }
     var part = parts[i], info = n > 1 ? { i: i + 1, n: n, a: from, b: from + part.length - 1, total: rows.length } : null;
