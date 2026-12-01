@@ -23,9 +23,9 @@ function screenPickHTML() {
       return '<button class="ys-pick-btn" data-act="pick-yeshiva" data-yeshiva="' + y.id + '">' + esc(y.name) + '</button>';
     }).join('')}</div>
     <div class="ys-pick-aside">
-      <button class="ys-pick-alt" data-act="inf-open" data-doc="table">${icon('table')}${esc(MSG_INFRA_TABLE)}</button>
-      <button class="ys-pick-alt" data-act="inf-open" data-doc="reasons">${icon('table')}${esc(MSG_REASONS_TABLE)}</button>
-      <button class="ys-pick-alt" data-act="inf-open" data-doc="wrappers">${icon('table')}${esc(MSG_WRAP_TABLE)}</button>
+      <button class="ys-pick-alt" data-act="inf-open" data-doc="table"><span class="ys-alt-ic">${icon('table')}</span>${esc(MSG_INFRA_TABLE)}</button>
+      <button class="ys-pick-alt" data-act="inf-open" data-doc="reasons"><span class="ys-alt-ic">${icon('bulb')}</span>${esc(MSG_REASONS_TABLE)}</button>
+      <button class="ys-pick-alt" data-act="inf-open" data-doc="wrappers"><span class="ys-alt-ic">${icon('wrap')}</span>${esc(MSG_WRAP_TABLE)}</button>
     </div>
   </div>
 </div>

@@ -212,16 +212,22 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
   .ys-pick-btn:hover{background:var(--brand-soft);border-color:var(--brand-ink);}
 }
 @media (hover:hover){
-  .ys-pick-alt:hover{background:var(--card-2);border-color:var(--text-3);}
+  .ys-pick-alt:hover{transform:translateY(-2px);}
 }
 .ys-pick-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
 /* המרווח והקו מפרידים — כפתור שלישי צמוד היה נקרא כישיבה שלישית. */
 .ys-pick-aside{margin-top:var(--sp-7);padding-top:var(--sp-6);border-top:1px solid var(--hdr-line);
-  display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-4);}
-/* מובחן בגודל, בעובי המסגרת ובקו המקווקו — לא כפתור ישיבה. */
-.ys-pick-alt{padding:var(--sp-5) var(--sp-6);font-family:'Heebo',sans-serif;font-size:var(--fs-3);font-weight:700;
-  color:var(--text);background:transparent;border:1px dashed var(--mark);
-  border-radius:var(--r-4);cursor:pointer;transition:background var(--dur-3),border-color var(--dur-3);}
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-4);}
+/* כרטיסיית מסמך — דף עם פס עליון בגוון משלו, האייקון מעל השם; קטנה מכפתורי הישיבה, ולכן אינה נקראת כישיבה. */
+.ys-pick-alt{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:var(--sp-4);
+  padding:var(--sp-7) var(--sp-2) var(--sp-5);font-family:'Heebo',sans-serif;font-size:var(--fs-2);font-weight:700;line-height:1.25;
+  color:var(--text);background:var(--card);border:0;border-radius:var(--r-2) var(--r-5) var(--r-5) var(--r-5);
+  box-shadow:0 1px 0 var(--hdr-line),0 6px 14px var(--shadow);cursor:pointer;transition:transform var(--dur-3);}
+.ys-pick-alt::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--brand-fill);}
+.ys-pick-alt[data-doc="reasons"]::before{background:color-mix(in srgb,var(--brand-fill) 60%,var(--card));}
+.ys-pick-alt[data-doc="wrappers"]::before{background:var(--mark);}
+.ys-alt-ic{color:var(--brand-fill);display:flex;}
+.ys-alt-ic .ico{width:26px;height:26px;}
 .ys-pick-alt:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
 /* ── הזנה ── */
 @media (hover:hover){
@@ -449,7 +455,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 /* ── אייקונים ── */
 /* העובי נקבע כאן ולא ב-icon() — גוף הפונקציה אינו נערך לאפליקציה אחת. */
 .ico{width:1.15em;height:1.15em;flex:none;stroke-width:1.5}
-.tab-btn,.btn-sm,.btn-save,.ys-pick-alt,.inf-bar button{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-3)}
+.tab-btn,.btn-sm,.btn-save,.inf-bar button{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-3)}
 .entry-edit,.del-btn,.set-edit,.task-del-btn,.arc-entry-del,.chip button{display:inline-flex;align-items:center;justify-content:center;color:var(--text-2)}
 .entry-edit .ico,.del-btn .ico{width:19px;height:19px}
 .set-edit .ico,.task-del-btn .ico,.arc-entry-del .ico,.arc-entry-row .entry-edit .ico,.chip button .ico{width:16px;height:16px}

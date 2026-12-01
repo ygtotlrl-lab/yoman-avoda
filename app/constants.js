@@ -57,7 +57,7 @@ var MSG_SUBTASK_EXISTS = 'תת-המשימה כבר קיימת';
 var MSG_TASK_EXISTS = 'המשימה כבר קיימת בקטגוריה';
 
 var MSG_INFRA_TABLE = 'טבלת התשתית';
-var MSG_WRAP_TABLE = 'תקן מעטפות האתרים';
+var MSG_WRAP_TABLE = 'תקן המעטפות';
 var MSG_REASONS_TABLE = 'טבלת ההנמקות';
 
 var MSG_SYNC_LOAD_FAIL = 'לא הצליח לטעון סנכרון';
