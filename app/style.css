@@ -372,11 +372,11 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .set-add-row{display:flex;gap:var(--sp-3);}
 .set-add-inp{flex:1;border:1.5px solid var(--border);border-radius:var(--r-3);padding:var(--sp-3) var(--sp-4);font-family:'Heebo',sans-serif;font-size:var(--fs-2);direction:rtl;color:var(--text);}
 .set-add-inp:focus{outline:none;border-color:var(--brand-ink);}
-.btn-mini{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);background:var(--brand-fill);color:var(--on-brand);border:none;border-radius:var(--r-3);padding:var(--sp-3) var(--sp-5);font-size:var(--fs-1);cursor:pointer;white-space:nowrap;}
+.btn-mini{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);background:var(--brand-fill);color:var(--on-brand);border:none;border-radius:var(--r-3);padding:var(--sp-3) var(--sp-5);font-size:var(--fs-1);cursor:pointer;}
 .btn-save{width:100%;background:linear-gradient(135deg,var(--brand-fill),var(--deep-1));color:var(--on-brand);border:none;
   border-radius:var(--radius);padding:var(--sp-5);font-family:'Heebo',sans-serif;font-size:var(--fs-4);font-weight:700;cursor:pointer;margin-top:var(--sp-5);transition:all var(--dur-3);}
 .set-edit{border:none;background:none;color:var(--brand-ink);cursor:pointer;font-size:var(--fs-1);padding:var(--sp-1) var(--sp-2)}
-.sub-add-btn{font-size:var(--fs-1);padding:var(--sp-2) var(--sp-4);white-space:nowrap}
+.sub-add-btn{font-size:var(--fs-1);padding:var(--sp-2) var(--sp-4)}
 .sub-add-inp{font-size:var(--fs-1)}
 .sub-add-row{margin-top:var(--sp-2);display:flex;gap:var(--sp-2)}
 .sub-grip{color:var(--text-3);font-size:var(--fs-1);margin-left:var(--sp-1)}
@@ -419,7 +419,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .aei-notes{font-size:var(--fs-2);border:1px solid var(--border);font-family:Heebo,sans-serif;flex:3;min-width:80px;padding:var(--sp-2) var(--sp-4);border-radius:var(--r-1)}
 .aei-row{align-items:center;display:flex;background:var(--warn-soft);flex-wrap:wrap;gap:var(--sp-3);padding:var(--sp-2);border-radius:var(--r-2);width:100%}
 .arc-add{margin-top:var(--sp-5);border-top:2px dashed var(--accent);padding-top:var(--sp-5)}
-.arc-add-btn{white-space:nowrap}
+
 .arc-add-count{width:64px}
 .arc-add-notes{font-size:var(--fs-2);border:1.5px solid var(--border);font-family:Heebo;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-3);width:100px}
 .arc-add-row{align-items:center;display:flex;flex-wrap:wrap;gap:var(--sp-3)}
