@@ -92,7 +92,7 @@ function _infAppTh(a) {
 
 function _infDot(cell) {
   if (cell === '✅') return '<span class="inf-dot ok" title="קיים"></span>';
-  if (cell === '❌') return '<span class="inf-dot gap" title="לא קיים — הנימוק בהערה"></span>';
+  if (cell === '❌') return '<span class="inf-dot no" title="לא קיים — הנימוק בהערה"></span>';
   return esc(cell);
 }
 
@@ -156,7 +156,7 @@ function _infHTML(d) {
        '<button data-act="inf-all" data-open="0">סגירת הכל</button>' +
        // מקרא הסימנים — רק לטבלה שיש בה עמודות אפליקציה.
        (d.apps.length ? '<span class="inf-tag"><span class="inf-dot ok"></span> קיים</span>' +
-       '<span class="inf-tag"><span class="inf-dot gap"></span> לא קיים, והנימוק בהערה</span>' : '') + '</div>';
+       '<span class="inf-tag"><span class="inf-dot no"></span> לא קיים, והנימוק בהערה</span>' : '') + '</div>';
   // כותרת הפרק אינה מתקפלת — פתח/סגור הכל חל על הקטגוריות בלבד.
   d.chaps.forEach(function (p) {
     if (p.title) h += '<h4 class="inf-chap">' + esc(p.title) + '</h4>';
