@@ -406,6 +406,8 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .arc-day-card{background:var(--card-2);border-radius:var(--radius);padding:var(--sp-6);margin-bottom:var(--sp-5);border:1.5px solid var(--border);}
 .arc-day-card.editing{border-color:var(--accent);background:var(--warn-soft);}
 .arc-entry-row{display:flex;align-items:center;gap:var(--sp-4);padding:var(--sp-3) 0;border-top:1px solid var(--border);font-size:var(--fs-2);}
+/* רשומה בארכיון — בטלפון ההערה בשורה משלה מתחת לרשומה, ולא נדחקת לטור צר שבו כל אות בשורה */
+@media (max-width:639px){ .arc-entry-row{flex-wrap:wrap;row-gap:var(--sp-2)} .arc-entry-row .arc-notes{flex-basis:100%;order:10;text-align:start;padding-inline-start:calc(12px + var(--sp-4))} }
 .arc-entry-del{background:none;border:none;color:var(--text-3);cursor:pointer;font-size:var(--fs-3);padding:0 var(--sp-2);line-height:var(--lh-1);flex-shrink:0;}
 .inl-inp{border:1px solid var(--brand-ink);border-radius:var(--r-2);padding:var(--sp-1) var(--sp-3);font-family:Heebo;font-size:var(--fs-2);width:90px;}
 .inl-inp-task{padding:var(--sp-1) var(--sp-4);font-size:var(--fs-3);width:120px;font-weight:600;}
@@ -433,7 +435,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .arc-empty-day{font-size:var(--fs-2);color:var(--text-3);padding:var(--sp-5);text-align:center}
 .arc-empty-month{font-size:var(--fs-2);color:var(--text-3);padding:var(--sp-4)}
 .arc-muted{color:var(--text-3)}
-.arc-notes{flex:1;color:var(--text-3);font-size:var(--fs-1);text-align:left}
+.arc-notes{flex:1 1 8rem;min-width:0;color:var(--text-3);font-size:var(--fs-1);text-align:left;overflow-wrap:anywhere}
 .arc-spacer{flex:1}
 .arc-task{font-weight:700;color:var(--text)}
 .day-count{font-size:var(--fs-1);font-weight:400;opacity:var(--op-6)}
@@ -459,12 +461,14 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 @media (hover:hover){
   .entry-edit:hover,.set-edit:hover{color:var(--brand-ink)}
 }
-/* הוספת רשומה בארכיון — רשת של ארבעה רבעים: קטגוריה ומשימה (חצי כל אחת) · תת-משימה (שלושה רבעים) וכמות · הערה (שלושה רבעים) ו«הוסף» */
-.arc-add-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-3);align-items:stretch}
+/* הוספת רשומה בארכיון — שורה אחת לשלושת הבוררים, שליש לכל אחד: קטגוריה · משימה · תת-משימה;
+   מתחתם הערה, ולצדה כמות ברוחב שמתאים למספר; ו«הוספה» לכל הרוחב. כך בטלפון ובמחשב. */
+.arc-add-row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--sp-3);align-items:stretch}
 .arc-add-row>*{width:100%;min-width:0;margin:0;box-sizing:border-box}
-.arc-add-row .arc-a-cat,.arc-add-row .arc-a-task{grid-column:span 2}
-.arc-add-row .arc-a-sub,.arc-add-row .arc-a-notes{grid-column:span 3}
-.arc-add-row .arc-a-count,.arc-add-row .arc-add-btn{grid-column:span 1}
+.arc-add-row .arc-a-cat,.arc-add-row .arc-a-task,.arc-add-row .arc-a-sub{grid-column:span 4}
+.arc-add-row .arc-a-notes{grid-column:span 10}
+.arc-add-row .arc-a-count{grid-column:span 2;text-align:center}
+@media (min-width:640px){ .arc-add-row .arc-a-notes{grid-column:span 11} .arc-add-row .arc-a-count{grid-column:span 1} }
 .arc-add-row .arc-add-btn{justify-content:center}
 /* כל השדות באותו צבע — לבן, באותה מסגרת ובאותו גובה; הבוררים בלי הרקע האפור של המערכת, וחץ קטן משלהם */
 .arc-add-row select,.arc-add-row input{background-color:var(--card);color:var(--text);border:1.5px solid var(--border);border-radius:var(--r-3);font-family:Heebo;font-size:var(--fs-2);min-height:44px;padding:var(--sp-3) var(--sp-4)}
@@ -472,9 +476,9 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a97b0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-size:16px;background-position:left var(--sp-4) center}
 .arc-add-row select:focus,.arc-add-row input:focus{outline:none;border-color:var(--brand,#1a3a6b)}
-/* כמות והערה — הכיתוב בדיו כמו בבוררים; הערה לכל הרוחב, ו«הוסף» מתחתיה לכל הרוחב */
+/* כמות והערה — הכיתוב בדיו כמו בבוררים; ו«הוספה» מתחתם לכל הרוחב */
 .arc-add-row input::placeholder{color:var(--text);opacity:1}
-.arc-add-row .arc-a-notes,.arc-add-row .arc-add-btn{grid-column:1/-1}
+.arc-add-row .arc-add-btn{grid-column:1/-1}
 .arc-add-row .arc-add-btn{min-height:44px}
 /* המשימה ותת-המשימה — הרשימה הנפתחת של הליבה: המעטפת שקופה והשדה שבתוכה נושא את מסגרת הבוררים; והרשימה — כרטיס לבן מתחת לשדה. */
 .arc-add-row .combo.arc-add-sel{border:0;padding:0;border-radius:0;min-width:0}

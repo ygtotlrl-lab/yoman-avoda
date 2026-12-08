@@ -260,8 +260,8 @@ function renderArcDetail() {
       '</select>'+
       comboHTML('arc-task', { id: 'arc-add-task', cls: 'arc-add-sel arc-a-task', label: 'משימה' })+
       comboHTML('arc-sub', { id: 'arc-add-sub', cls: 'arc-add-sel arc-a-sub', label: 'תת-משימה' })+
-      '<input aria-label="כמות לרשומת הארכיון" id="arc-add-count" inputmode="numeric" placeholder="כמות..." class="arc-add-notes arc-a-count" />'+
       '<input aria-label="הערה לרשומת הארכיון" id="arc-add-notes" placeholder="הערה..." class="arc-add-notes arc-a-notes" />'+
+      '<input aria-label="כמות לרשומת הארכיון" id="arc-add-count" inputmode="numeric" placeholder="כמות" class="arc-add-notes arc-a-count" />'+
       '<button class="arc-add-btn btn-mini" data-act="arc-add-entry" data-ksave>' + icon('plus') + 'הוספה</button>'+
       '</div></div>';
   }
