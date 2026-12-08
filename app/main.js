@@ -3,7 +3,7 @@ import { appConfigure, dayToday, getDeviceId, kvParse } from '../core/util.js';
 import { ctxEpoch, ctxStale, ctxSwitch, eraKeys, idEq, pendCount, pendForget,
          plForget, pushTable, runSave } from '../core/sync.js';
 import { lsGet, lsOpen, lsRemove, lsSet } from '../core/storage.js';
-import { logAwait } from '../core/backup.js';
+import { logAwait } from '../core/log.js';
 import { bootRun } from '../core/boot-run.js';
 import { actWire, alertClose, closeAsk, closeModal, comboFocus, comboInput, comboMake, comboMore, comboPick, dragCancel, dragDown,
          dragMove, dragUp, esc, modalDismiss, openModal, pullRender, shellBare, swApply, swHideUpdate, toast } from '../core/ui.js';
@@ -15,7 +15,7 @@ import { CATS_RESET_KEY, MSG_ALREADY_AT, MSG_BOOT_FAIL, MSG_DAY_ARCHIVED, MSG_OF
 import { S, shell } from './state.js';
 import { icon } from './icons.js';
 import { _yaMarkSynced, arcMove, getSB,
-         gregDateStr, isLive, liveOnly, mergeCats, showEl, yaAdoptRows, yaBkPrefix, yaCatsPut,
+         gregDateStr, isLive, liveOnly, mergeCats, showEl, yaAdoptRows, yaCatsPut,
          yaEntryRows, yaLsBases, yaMirrorKeys, yaMirrorLoad, yaMirrorPrefix, yaMirrorRows,
          yaPendKeyOf, yaPullFromCloud, yaRowsGet, yaSendRows, yaSendSettings, yaSetPull,
          yaSetPut, yaSetRows, yaSuffix, yaSyncLog, yaSyncPushNow, yaTables, yaYeshiva } from './domain.js';
@@ -37,7 +37,7 @@ import { addSub, addTask, editSubInline, editTaskInline, removeSub, removeTask,
 // ── החיווט ──
 // החיווט נמסר בשומרי קריאה — ה-CFG מוגדרים בהמשך, והשומר קורא אותם בזמן הקריאה ולא בזמן המסירה.
 appConfigure({
-  get BK_CFG() { return BK_CFG; },
+  get LOG_CFG() { return LOG_CFG; },
   get DEV_CFG() { return DEV_CFG; },
   get DOM_ACTIONS() { return DOM_ACTIONS; },
   get GAUTH_CFG() { return GAUTH_CFG; },
@@ -83,7 +83,7 @@ var LS_CFG = {
   dismissKey: 'ya_sw_dismissed',
   // מפתח פר-מוסד מוצהר לכל המוסדות ולא לפעיל בלבד — המוסד שאינו פתוח הוא נתון שממתין, ולא שארית.
   keys: function () {
-    var out = [LS_CFG.logKey, LS_CFG.dismissKey, DEV_CFG.key, BK_CFG.logQueueKey()].concat(eraKeys());
+    var out = [LS_CFG.logKey, LS_CFG.dismissKey, DEV_CFG.key, LOG_CFG.logQueueKey()].concat(eraKeys());
     YESHIVOT.forEach(function (y) {
       var sfx = yaSuffix(y.id);
       yaLsBases().forEach(function (b) { out.push(b + sfx); });
@@ -93,27 +93,11 @@ var LS_CFG = {
   }
 };
 
-var BK_CFG = {
+var LOG_CFG = {
   client: function () { return getSB(); },
-  flagKey: function () { return 'ya_last_backup' + S.LS; },
-  // תור אחד לשני המוסדות, בלי סיומת — שורת היומן אינה נושאת מוסד, ותור פר-מוסד אינו נשלח עד שחוזרים אליו.
   logQueueKey: function () { return 'ya_log_queue'; },
-  prefix: function () { return yaBkPrefix(S.YESHIVA); },
-  // המרשם מצהיר על מפתחות הגיבוי של כל המוסדות — המוסד שאינו פתוח הוא נתון שממתין, ולא שארית.
-  prefixes: function () { return YESHIVOT.map(function (y) { return yaBkPrefix(y.id); }); },
   device: function () { try { return getDeviceId(); } catch (e) { return null; } },
-  user: function () { return null; },
-  // ריק בכוונה — אין טבלת משתמשים ואין סוד, ומנגנון הסינון נשאר דרוך.
-  secrets: [],
-  // המקורות — הטבלאות שהאפליקציה דוחפת (yaTables), ולא רשימה שמוקלדת שנית; ריקה עד שנבחר מוסד.
-  // מפתח הגיבוי הוא שם הטבלה, והמוסד בתחילית שלו — ya_entries משותפת לשני המוסדות, ולכן רק שורות המוסד (eq).
-  sources: function () {
-    return yaTables().map(function (t) {
-      return t === YA_ROWS_TABLE
-        ? { name: t, eq: ['yeshiva', S.YESHIVA], order: 'client_id', ts: 'updated_at' }
-        : { name: t, order: 'key', ts: 'updated_at' };
-    });
-  }
+  user: function () { return null; }
 };
 
 // המפתח הוא פונקציה — שני המוסדות חולקים מסד, וסימון ממתין של אחד אינו תקף לשני.

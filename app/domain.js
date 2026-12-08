@@ -5,7 +5,7 @@ import { _rowsPaged, ctxEpoch, ctxStale, idEq, mergeCore, mergeWinner, pendConfi
          pendMark, plStampWrite, pushTable, sbWatch, schedulePush } from '../core/sync.js';
 import { MIRROR, mirrorSave } from '../core/mirror.js';
 import { gauthClientOpts } from '../core/gauth.js';
-import { logAction } from '../core/backup.js';
+import { logAction } from '../core/log.js';
 import { pullRender, toast } from '../core/ui.js';
 import { hebrewDate } from '../core/hebrew.js';
 import { CATS_RESET_KEY, DAY_VALUE_MAP, HMO, HUNKNOWN, MSG_CLOUD_NO_FANOUT, MSG_LOCAL_ONLY,
@@ -18,7 +18,7 @@ function yaSuffix(y) { return '_' + y; }
 
 // בסיס שנכתב עם סיומת המוסד ואינו כאן — המפתח שלו נמחק בעלייה; הנתונים עצמם — במראה.
 function yaLsBases() {
-  return ['ya_open_day', 'ya_pending', 'ya_last_backup'];
+  return ['ya_open_day', 'ya_pending'];
 }
 
 // ── שכבת המראה ──
@@ -44,9 +44,6 @@ function _yaRecTs(r) {
   return isFinite(t) ? t : 0;
 }
 
-// שלוש שכבות שאין לערבב: KV_TABLE בענן, סיומת LS בדגל המקומי, וקידומת <מוסד>_ במפתח הגיבוי — אחרת שני המוסדות כותבים ל-sh_backup תחת אותו מפתח.
-// sources ריק לפני בחירת מוסד — KV_TABLE הוא null עד selectYeshiva.
-function yaBkPrefix(y) { return (y || 'unknown') + '_'; }
 
 // עמודות ya_entries — שדה ברשומה שיש לו עמודה נקרא בשמה, ו-data נושא רק את השאר.
 var YA_ROW_COLS = ['client_id', 'yeshiva', 'archived', 'entry_date', 'created_at', 'updated_at', 'deleted', 'deleted_at', 'deleted_by'];
@@ -573,7 +570,7 @@ export { _yaMarkSynced, arcMove,
          catCls, catLabelOf, catTasks, cssQ, entryOrderTs, extractYM,
          getCurrentDateKey, getSB, gregDateStr, isLive, isoFromParts, liveOnly,
          mergeCats, parseGregLike, recTouch, saveRows, showEl, taskOf,
-         taskSubs, yaBkPrefix, yaCatsPut, yaDayName, yaEntryRows, yaGreg, yaHeb, yaLsBases,
+         taskSubs, yaCatsPut, yaDayName, yaEntryRows, yaGreg, yaHeb, yaLsBases,
          yaMirrorKeys, yaMirrorLoad, yaMirrorPrefix, yaMirrorRows, yaPendKeyOf, yaPullFromCloud,
          yaAdoptRows, yaRowsGet, yaSendRows, yaSendSettings, yaSetDirty, yaSetPull, yaSetPut,
          yaSetRowOf, yaSetRows, yaSortDays, yaSortEntries, yaSortMonths, yaSortRows, yaSortYears,
