@@ -407,7 +407,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .arc-day-card.editing{border-color:var(--accent);background:var(--warn-soft);}
 .arc-entry-row{display:flex;align-items:center;gap:var(--sp-4);padding:var(--sp-3) 0;border-top:1px solid var(--border);font-size:var(--fs-2);}
 /* רשומה בארכיון — בטלפון ההערה בשורה משלה מתחת לרשומה, ולא נדחקת לטור צר שבו כל אות בשורה */
-@media (max-width:639px){ .arc-entry-row{flex-wrap:wrap;row-gap:var(--sp-2)} .arc-entry-row .arc-notes{flex-basis:100%;order:10;text-align:start;padding-inline-start:calc(12px + var(--sp-4))} }
+@media (max-width:639px){ .arc-entry-row{flex-wrap:wrap;row-gap:var(--sp-2)} .arc-entry-row .arc-notes{flex-basis:100%;order:10;text-align:start;padding-inline-start:calc(12px + var(--sp-4))} .arc-entry-row .arc-sep{display:none} }
 .arc-entry-del{background:none;border:none;color:var(--text-3);cursor:pointer;font-size:var(--fs-3);padding:0 var(--sp-2);line-height:var(--lh-1);flex-shrink:0;}
 .inl-inp{border:1px solid var(--brand-ink);border-radius:var(--r-2);padding:var(--sp-1) var(--sp-3);font-family:Heebo;font-size:var(--fs-2);width:90px;}
 .inl-inp-task{padding:var(--sp-1) var(--sp-4);font-size:var(--fs-3);width:120px;font-weight:600;}
@@ -435,6 +435,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .arc-empty-day{font-size:var(--fs-2);color:var(--text-3);padding:var(--sp-5);text-align:center}
 .arc-empty-month{font-size:var(--fs-2);color:var(--text-3);padding:var(--sp-4)}
 .arc-muted{color:var(--text-3)}
+.arc-sep{font-style:normal}
 .arc-notes{flex:1 1 8rem;min-width:0;color:var(--text-3);font-size:var(--fs-1);text-align:left;overflow-wrap:anywhere}
 .arc-spacer{flex:1}
 .arc-task{font-weight:700;color:var(--text)}

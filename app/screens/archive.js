@@ -243,7 +243,7 @@ function renderArcDetail() {
         '<span class="arc-muted">←</span>'+
         '<span class="arc-task">'+esc(e.task)+'</span>'+
         (e.sub ? '<span class="arc-muted">→</span><span class="arc-muted">'+esc(e.sub)+'</span>' : '')+
-        (e.notes ? '<span class="arc-notes"> · '+esc(e.notes)+'</span>' : '<span class="arc-spacer"></span>')+
+        (e.notes ? '<span class="arc-notes"><i class="arc-sep"> · </i>'+esc(e.notes)+'</span>' : '<span class="arc-spacer"></span>')+
         (e.count ? '<span class="arc-count">×'+esc(e.count)+'</span>' : '')+
         '</div>';
     });
