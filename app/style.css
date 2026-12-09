@@ -163,10 +163,10 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .inf-err{background:var(--bad-soft);border:1px solid var(--bad);border-radius:var(--r-5);padding:var(--sp-6);
   font-size:var(--fs-3);color:var(--bad);line-height:var(--lh-5)}
 .veil{align-items:flex-end;backdrop-filter:blur(2px)}
-.sheet{width:100%;max-width:560px;max-height:92dvh;overflow:auto;background:var(--card);
+.sheet{width:100%;max-width:560px;background:var(--card);
   color:var(--text);border-radius:var(--r-6) var(--r-6) 0 0;box-shadow:0 12px 40px var(--sh-3);
   font-family:'Heebo',sans-serif;direction:rtl}
-.sheet-hd{padding:var(--sp-6) var(--sp-6);border-bottom:1px solid var(--sh-1);position:sticky;top:0;background:var(--card);z-index:var(--z-1)}
+.sheet-hd{padding:var(--sp-6) var(--sp-6);border-bottom:1px solid var(--sh-1)}
 .sheet-hd h3{font-size:var(--fs-4);flex:1;margin:0;font-weight:800}
 .sheet-hd .x{color:var(--text-2);border-radius:var(--r-3)}
 .sheet-bd{padding:var(--sp-6) var(--sp-6);font-size:var(--fs-3);line-height:var(--lh-4);color:var(--text-2)}
