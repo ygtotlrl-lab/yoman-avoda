@@ -36,15 +36,16 @@
 | # | שם | קישור | הערה |
 |---|---|---|---|
 | | **הרשימה** | | |
-| 1 | ![](logos/wrappers/github.png) GitHub | [github.com](https://github.com/) | |
-| 2 | ![](logos/wrappers/gezalt.png) געצאלט ברעט | [claude.ai](https://claude.ai/artifact/5AkEtCB7xCmLjBQxvsTav8) | |
-| 3 | ![](logos/wrappers/luach.png) הלוח שלנו | [claude.ai](https://claude.ai/artifact/PsPuvcDhBn8UajBuMauxnN) | |
-| 4 | ![](logos/wrappers/clalit.png) כללית | [clalit.co.il](https://www.clalit.co.il/) | |
-| 5 | ![](logos/wrappers/maayan.png) מעין | [chabad.net](https://www.chabad.net/) | |
-| 6 | ![](logos/wrappers/mzt.png) מצבת תלמידים | [mzt.education.gov.il](https://mzt.education.gov.il/MztNet/) | |
-| 7 | ![](logos/wrappers/nedavot.png) נדבות ברעט | [claude.ai](https://claude.ai/artifact/BixGpzPb1jBttsy8f7p162) | |
-| 8 | ![](logos/wrappers/budget.png) צבאות השם | [th770.co.il](https://th770.co.il/budget-pro?check_logged_in=1) | |
-| 9 | ![](logos/wrappers/capitel.png) קאפיטל | [capitel.netlify.app](https://capitel.netlify.app/search) | |
-| 10 | ![](logos/wrappers/complete.png) קומפלט | [allcomplete.co.il](https://www.allcomplete.co.il/) | |
-| 11 | ![](logos/wrappers/kupas.png) קופת רבינו | [kupasrabeinu.org](https://kupasrabeinu.org/he/) | |
-| 12 | ![](logos/wrappers/tchelet.png) תכלת | [tchelet.org](https://tchelet.org/) | |
+| 1 | ![](logos/wrappers/duet.png) Claude Duet | [claude.ai](https://claude.ai/duet) | |
+| 2 | ![](logos/wrappers/github.png) GitHub | [github.com](https://github.com/) | |
+| 3 | ![](logos/wrappers/gezalt.png) געצאלט ברעט | [claude.ai](https://claude.ai/artifact/5AkEtCB7xCmLjBQxvsTav8) | |
+| 4 | ![](logos/wrappers/luach.png) הלוח שלנו | [claude.ai](https://claude.ai/artifact/PsPuvcDhBn8UajBuMauxnN) | |
+| 5 | ![](logos/wrappers/clalit.png) כללית | [clalit.co.il](https://www.clalit.co.il/) | |
+| 6 | ![](logos/wrappers/maayan.png) מעין | [chabad.net](https://www.chabad.net/) | |
+| 7 | ![](logos/wrappers/mzt.png) מצבת תלמידים | [mzt.education.gov.il](https://mzt.education.gov.il/MztNet/) | |
+| 8 | ![](logos/wrappers/nedavot.png) נדבות ברעט | [claude.ai](https://claude.ai/artifact/BixGpzPb1jBttsy8f7p162) | |
+| 9 | ![](logos/wrappers/budget.png) צבאות השם | [th770.co.il](https://th770.co.il/budget-pro?check_logged_in=1) | |
+| 10 | ![](logos/wrappers/capitel.png) קאפיטל | [capitel.netlify.app](https://capitel.netlify.app/search) | |
+| 11 | ![](logos/wrappers/complete.png) קומפלט | [allcomplete.co.il](https://www.allcomplete.co.il/) | |
+| 12 | ![](logos/wrappers/kupas.png) קופת רבינו | [kupasrabeinu.org](https://kupasrabeinu.org/he/) | |
+| 13 | ![](logos/wrappers/tchelet.png) תכלת | [tchelet.org](https://tchelet.org/) | |
