@@ -23,8 +23,8 @@ self.APP = Object.freeze({
     // משפט שלם ולא שם בלבד — הפועל מתאים למין השם
     offlineLine: 'יומן עבודה לא הצליח להתחבר.',
     // לעולם אינו יורד — בלי קידום המכשיר המותקן אינו מקבל את ה-APK החדש.
-    versionCode: 57,
-    versionName: '23.3',
+    versionCode: 58,
+    versionName: '23.4',
     launcherBg: { kind: 'solid', color: '#3A6BBE' },
     // אפליקציות אחרות שקישור intent: רשאי לפתוח — שם ⟵ חבילה; ריק — המעטפת אינה פותחת אף אחת
     // כפתור «יציאה» שהמעטפת קולטת וסוגרת בו את האפליקציה
@@ -32,7 +32,7 @@ self.APP = Object.freeze({
     // ההתראות — FCM במעטפת; google-services.json שב-android/app — של האפליקציה הזו בלבד
     push: true,
     // הכניסה עם Google במעטפת — לקוח ה-Web של פרויקט Google (הקהל של אסימון הזהות); ריק — אין כניסה עם Google
-    google: '1083124359240-4umlnm6fic0locuq2tm8m4q6udmbrgdv.apps.googleusercontent.com',
+    google: '699945389563-96qdctvj3i2n8qrd82phmhlmgsu2g0pe.apps.googleusercontent.com',
     // גשר השיתוף (FileProvider ו-androidx) וגשר ההדפסה — בכל האפליקציות, אחידים
     share: { chooser: 'שיתוף הדו"ח', print: true }
   },
