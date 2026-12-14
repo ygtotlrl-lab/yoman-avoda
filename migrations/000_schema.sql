@@ -71,13 +71,13 @@ grant execute on function public.ya_is_user() to authenticated, service_role;
 
 -- revoke לפני grant — GRANT מוסיף ואינו מחליף, וטבלה חדשה ב-Supabase נולדת עם DELETE ו-TRUNCATE ל-anon.
 revoke all on table public.ya_entries from anon, authenticated;
-grant select, insert, update on table public.ya_entries to anon, authenticated;
+grant select, insert, update on table public.ya_entries to authenticated;
 grant all on table public.ya_entries to service_role;
 revoke all on table public.ya_settings_ramataviv from anon, authenticated;
-grant select, insert, update on table public.ya_settings_ramataviv to anon, authenticated;
+grant select, insert, update on table public.ya_settings_ramataviv to authenticated;
 grant all on table public.ya_settings_ramataviv to service_role;
 revoke all on table public.ya_settings_rishon from anon, authenticated;
-grant select, insert, update on table public.ya_settings_rishon to anon, authenticated;
+grant select, insert, update on table public.ya_settings_rishon to authenticated;
 grant all on table public.ya_settings_rishon to service_role;
 revoke all on table public.ya_users from anon, authenticated;
 grant select on table public.ya_users to authenticated;
