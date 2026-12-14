@@ -33,7 +33,7 @@ function screenPickHTML() {
     </div>
     <div class="ys-notes">
       <div class="ys-notes-hd"><b>${esc(MSG_DEV_NOTES)}</b><span id="ysNotesSt" class="ys-notes-st"></span></div>
-      ${richHTML('ysNotes', lsGet(DEV_NOTES_LS) || '', { cls: 'ys-notes-txt', ph: 'מה לתקן, מה נעשה…', label: MSG_DEV_NOTES, attrs: 'data-inp="ys-notes" data-chg="ys-notes"' })}
+      ${richHTML('ysNotes', lsGet(DEV_NOTES_LS) || '', { cls: 'ys-notes-txt', label: MSG_DEV_NOTES, attrs: 'data-inp="ys-notes" data-chg="ys-notes"' })}
     </div>
   </div>
 </div>
@@ -238,7 +238,7 @@ function yaInfraToggleAll(open) {
 }
 
 
-// ── התיקונים והעבודה — טקסט חופשי אחד במסך הראשי, מעל המוסדות: שורה אחת ב-ya_notes (מפתח dev), משותפת לכל המכשירים ──
+// ── טיוטת עבודה — טקסט חופשי אחד במסך הראשי, מעל המוסדות: שורה אחת ב-ya_notes (מפתח dev), משותפת לכל המכשירים ──
 // המסך הראשי עולה לפני הליבה (המראה והסנכרון נושאים מוסד), ולכן הקריאה והכתיבה — ישר מול הענן, ועותק במכשיר לתצוגה בלי רשת.
 // נשמר בהפסקת הקלדה וביציאה מהשדה; טעינה אינה דורסת שדה שמקלידים בו.
 var DEV_NOTES_LS = 'ya_dev_notes', DEV_NOTES_DIRTY = 'ya_dev_notes_dirty', DEV_NOTES_MS = 1200, _devT = null;

@@ -196,7 +196,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 /* כלל ה-id שמעל גובר על .is-hidden בסגוליות — ולכן מצב הסגירה נכתב כאן. */
 .yeshiva-select.is-hidden{display:none;}
 .ys-pick-card{width:100%;max-width:420px;text-align:center;margin:auto;}
-/* התיקונים והעבודה — מתחת לשלושת הקישורים: כותרת קטנה ושדה טקסט חופשי לבן, באותו קו של הכרטיסיות */
+/* טיוטת עבודה — מתחת לשלושת הקישורים: כותרת קטנה ושדה טקסט חופשי לבן, באותו קו של הכרטיסיות */
 .ys-notes{margin-top:var(--sp-7);text-align:start}
 .ys-notes-hd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-4);margin-bottom:var(--sp-6);font-size:var(--fs-3);color:var(--mark)}
 .ys-notes-st{font-size:var(--fs-1);color:var(--text-3)}

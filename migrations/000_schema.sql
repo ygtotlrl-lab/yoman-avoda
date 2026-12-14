@@ -41,7 +41,7 @@ create table if not exists public.ya_settings_rishon (
   constraint ya_settings_rishon_value_json CHECK (((value IS NULL) OR ((value)::jsonb IS NOT NULL)))
 );
 
--- התיקונים והעבודה — טקסט חופשי במסך הראשי, מעל המוסדות (מפתח dev); הלקוח קורא וכותב ישר מול הענן
+-- טיוטת עבודה — טקסט חופשי במסך הראשי, מעל המוסדות (מפתח dev); הלקוח קורא וכותב ישר מול הענן
 create table if not exists public.ya_notes (
   key text not null,
   value text,

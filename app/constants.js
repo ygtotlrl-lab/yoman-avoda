@@ -66,7 +66,7 @@ var MSG_NO_CATS = 'אין קטגוריות למוסד הזה';
 
 var MSG_SWITCH_YESHIVA = 'החלפת ישיבה';
 var MSG_SWITCH_HOME = 'מסך ראשי';
-var MSG_DEV_NOTES = 'התיקונים והעבודה';
+var MSG_DEV_NOTES = 'טיוטת עבודה';
 
 var MSG_ALREADY_AT = 'כבר במוסד ';
 
