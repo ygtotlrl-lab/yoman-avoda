@@ -2,7 +2,7 @@
 import { MSG_DELETE } from '../../core/util.js';
 import { idEq, newClientId, pendMark, pendTag, schedulePush, tombKill } from '../../core/sync.js';
 import { ask, esc } from '../../core/ui.js';
-import { MSG_CLEAR_ALL_BODY, MSG_CLEAR_ALL_TITLE, PK_ENTRY } from '../constants.js';
+import { MSG_CLEAR_ALL_BODY, PK_ENTRY } from '../constants.js';
 import { S } from '../state.js';
 import { icon } from '../icons.js';
 import { catCls, catLabelOf, cssQ, getCurrentDateKey, isLive, liveOnly, recTouch,
@@ -67,7 +67,7 @@ function delEntry(id) {
 }
 
 function clearAll() {
-  ask(MSG_CLEAR_ALL_TITLE, MSG_CLEAR_ALL_BODY, MSG_DELETE, icon('del'), null, true).then(function (yes) {
+  ask(MSG_DELETE, MSG_CLEAR_ALL_BODY, MSG_DELETE, icon('del'), null, true).then(function (yes) {
     if (!yes) return;
     var curKey = getCurrentDateKey();
     var ts = Date.now();

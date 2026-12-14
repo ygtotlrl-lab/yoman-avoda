@@ -84,9 +84,7 @@ var MSG_EDIT_FORM_CLOSED = 'טופס העריכה נסגר — נסה שוב';
 
 var MSG_ROW_GONE = 'הרשומה לא נמצאה — לא נשמר';
 
-var MSG_CLEAR_ALL_TITLE = 'מחיקת כל הרשומות';
-
-var MSG_CLEAR_ALL_BODY = 'האם למחוק את כל רשומות היום הנוכחי?';
+var MSG_CLEAR_ALL_BODY = 'למחוק את כל הרשומות של היום?';
 
 // ── שכבת השורות בענן ──
 // היומן והארכיון בטבלה אחת ומופרדים בעמודת archived — שורה לרשומה, והארכוב הוא הדגל שעליה.
@@ -119,7 +117,7 @@ var MSG_NEED_CAT_TASK = 'יש לבחור קטגוריה ומשימה';
 var ARC_FREE_LABEL = function (q) { return q ? '«' + q + '» — טקסט חופשי' : 'או מקלידים טקסט חופשי בשדה'; };
 
 export { CATS_RESET_KEY, DAY_VALUE_MAP, HMO, HUNKNOWN, MSG_ALREADY_AT,
-         MSG_BOOT_FAIL, MSG_CLEAR_ALL_BODY, MSG_CLEAR_ALL_TITLE, MSG_CLOUD_NO_FANOUT,
+         MSG_BOOT_FAIL, MSG_CLEAR_ALL_BODY, MSG_CLOUD_NO_FANOUT,
          MSG_DAY_ARCHIVED, MSG_EDIT_FORM_CLOSED, MSG_IMG_FAIL, MSG_IMG_OFFLINE,
          MSG_IMG_PREP, MSG_INFRA_TABLE, MSG_RP_PARTS, MSG_LOCAL_ONLY, MSG_NEED_TASK,
          MSG_NOTHING_TO_SHARE, MSG_NO_CATS, MSG_NO_ROWS, MSG_OFFLINE_LOCAL,
