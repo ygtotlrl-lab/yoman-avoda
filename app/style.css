@@ -191,11 +191,18 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
    מסך בחירת הישיבה: בהיר, באסימוני פנים האפליקציה, והסמל — סמל האייקון עצמו, בכחול שלו (--mark).
    דרגתו תפריט ולא נעילה — הוא פותח דיאלוג, וחלון דו-שיח שנפתח מדרגת נעילה קיים ב-DOM ואינו נראה. */
 .yeshiva-select{position:fixed;inset:0;z-index:var(--z-3);background:var(--hdr-bg);
-  color:var(--text);display:flex;align-items:center;justify-content:center;
+  color:var(--text);display:flex;align-items:flex-start;justify-content:center;
   font-family:'Heebo',sans-serif;direction:rtl;padding:var(--sp-7);overflow:auto;}
 /* כלל ה-id שמעל גובר על .is-hidden בסגוליות — ולכן מצב הסגירה נכתב כאן. */
 .yeshiva-select.is-hidden{display:none;}
-.ys-pick-card{width:100%;max-width:420px;text-align:center;}
+.ys-pick-card{width:100%;max-width:420px;text-align:center;margin:auto;}
+/* התיקונים והעבודה — מתחת לשלושת הקישורים: כותרת קטנה ושדה טקסט חופשי לבן, באותו קו של הכרטיסיות */
+.ys-notes{margin-top:var(--sp-7);text-align:start}
+.ys-notes-hd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-4);margin-bottom:var(--sp-6);font-size:var(--fs-3);color:var(--mark)}
+.ys-notes-st{font-size:var(--fs-1);color:var(--text-3)}
+.ys-notes-txt{min-height:180px;box-sizing:border-box;padding:var(--sp-5);background:var(--card);border:1px solid var(--hdr-line);border-radius:var(--r-5);
+  font-size:var(--fs-3);line-height:1.6;box-shadow:0 1px 0 var(--hdr-line),0 6px 14px var(--shadow)}
+.ys-notes-txt:focus{border-color:var(--mark)}
 .ys-pick-mark{width:112px;height:110px;display:block;margin:0 auto var(--sp-6);fill:var(--mark);}
 /* padding ולא margin — margin נבלע במרווח של בחר ישיבה שמתחתיו */
 .ys-pick-h1{font-family:'Frank Ruhl Libre',serif;font-size:var(--fs-6);font-weight:900;color:var(--mark);
@@ -380,6 +387,8 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .task-add-row{margin-top:var(--sp-4)}
 .yeshiva-list{display:flex;gap:var(--sp-5);flex-direction:column}
 .yeshiva-pick{background:var(--brand-fill);color:var(--on-brand);padding:var(--sp-6);font-size:var(--fs-4);font-weight:800}
+/* מסך ראשי — לא מוסד: לבן ובצבע הסמל, מעל המוסדות */
+.yeshiva-pick.yeshiva-home{background:var(--card);color:var(--mark);border:2px solid var(--hdr-line)}
 .rp-parts{display:flex;gap:var(--sp-5);flex-direction:column}
 .rp-part{display:flex;align-items:center;justify-content:center;gap:var(--sp-4);background:var(--brand-fill);color:var(--on-brand);padding:var(--sp-6);font-size:var(--fs-4);font-weight:800}
 .rp-part .ico{width:20px;height:20px;margin:0}

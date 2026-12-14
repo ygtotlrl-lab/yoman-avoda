@@ -9,7 +9,7 @@ import { actWire, alertClose, closeAsk, closeModal, comboFocus, comboInput, comb
          dragMove, dragUp, esc, modalDismiss, openModal, pullRender, shellBare, swApply, swHideUpdate, toast } from '../core/ui.js';
 import { hebrewDate } from '../core/hebrew.js';
 import { CATS_RESET_KEY, MSG_ALREADY_AT, MSG_BOOT_FAIL, MSG_DAY_ARCHIVED, MSG_OFFLINE_LOCAL,
-         MSG_SWITCH_YESHIVA, MSG_SYNCED, MSG_SYNC_FAIL_LOCAL, MSG_SYNC_PARTIAL,
+         MSG_SWITCH_HOME, MSG_SWITCH_YESHIVA, MSG_SYNCED, MSG_SYNC_FAIL_LOCAL, MSG_SYNC_PARTIAL,
          MSG_YESHIVA_UNKNOWN, PK_ARC, PK_ENTRY, PK_SET, YA_ROWS_TABLE,
          YESHIVOT } from './constants.js';
 import { S, shell } from './state.js';
@@ -29,7 +29,7 @@ import { addEntry, autoSelectTodayChip, buildCatGrid, buildSubBtns, buildTaskBtn
 import { clearAll, delEntry, dupEntry, editEntry, renderLog, saveDupEntry, saveEntry,
          screenLogHTML } from './screens/log.js';
 import { GAUTH_ACTIONS, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
-import { screenPickHTML, yaInfraOpen, yaInfraToggleAll } from './screens/pick.js';
+import { devNotesInput, devNotesLoad, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll } from './screens/pick.js';
 import { addSub, addTask, editSubInline, editTaskInline, removeSub, removeTask,
          renderSettings, saveCatName, saveSettings, saveSubInline, saveTaskInline,
          screenSettingsHTML } from './screens/settings.js';
@@ -236,6 +236,7 @@ var DOM_ACTIONS = {
   'inf-open':       function (el) { return yaInfraOpen(el.getAttribute('data-doc')); },
   'inf-all':        function (el) { yaInfraToggleAll(el.getAttribute('data-open') === '1'); },
   'switch-yeshiva': function (el) { yaConfirmSwitch(el.getAttribute('data-yeshiva')); },
+  'pick-home':      function () { closeModal(); yaShowHome(); },
   'add-entry':      function () { addEntry(); },
   'clear-all':      function () { clearAll(); },
   'save-settings':  function () { return runSave(saveSettings); },
@@ -268,6 +269,7 @@ document.addEventListener('input', function (e) {
   if (comboInput(e)) return;
   var el = e.target;
   if (el && el.dataset && el.dataset.inp === 'greg-date') onGregDateChange();
+  if (el && el.dataset && el.dataset.inp === 'ys-notes') devNotesInput();
 });
 
 // blur אינו מתפשט — לכן focusout, שעולה בעץ.
@@ -283,6 +285,7 @@ document.addEventListener('focusout', function (e) {
 document.addEventListener('change', function (e) {
   var el = e.target;
   if (el && el.dataset && el.dataset.chg === 'arc-add-cat') arcAddCatChange(el);
+  if (el && el.dataset && el.dataset.chg === 'ys-notes') devNotesSave();
 });
 
 // הגרירה לסידור במנגנון שבליבה; המחילים לכל סוג — במסך ההגדרות.
@@ -461,8 +464,9 @@ function yaResetTenantState() {
   S.taskAll = false;
 }
 
+// הסמל — מסך ראשי או מוסד אחר: המסך הראשי נפתח מעל המוסד הנוכחי, והמוסד נשאר טעון עד שנבחר אחר.
 function yaPickYeshiva() {
-  var listHTML = '<div class="yeshiva-list">';
+  var listHTML = '<div class="yeshiva-list"><button class="btn-sm yeshiva-pick yeshiva-home" data-act="pick-home">' + esc(MSG_SWITCH_HOME) + '</button>';
   for (var i = 0; i < YESHIVOT.length; i++) {
     var cur = idEq(YESHIVOT[i].id, S.YESHIVA);
     listHTML += '<button class="btn-sm yeshiva-pick' +
@@ -471,6 +475,12 @@ function yaPickYeshiva() {
   }
   listHTML += '</div>';
   openModal(MSG_SWITCH_YESHIVA, listHTML, '');
+}
+
+function yaShowHome() {
+  showEl(document.getElementById('yeshivaSelect'), true);
+  shellBare(true);
+  devNotesLoad();
 }
 
 // אין אישור שני — הבחירה בבורר היא האישור.
@@ -525,6 +535,7 @@ function selectYeshiva(y) {
 window.bootOk();
 // הכניסה — מסך הכניסה מעל הכל, עד שנכנס משתמש מהרשימה; בלי APP.auth.required — מיד
 await gauthGate();
+devNotesLoad();
 
 // הגדרות ושורות יומן נבנים מחדש, ולכן הציור עובר ב-pullRender — שדה פתוח בהם היה נמחק.
 function yaPullDraw() {

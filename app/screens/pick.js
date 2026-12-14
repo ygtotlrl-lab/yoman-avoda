@@ -1,10 +1,14 @@
 // app/screens/pick.js — בחירת הישיבה ומציג הטבלאות: טבלת התשתית ותקן מעטפות האתרים
 import { errMsg, netTimeout } from '../../core/util.js';
 import { esc, openModal } from '../../core/ui.js';
-import { MSG_INFRA_TABLE, MSG_REASONS_TABLE, MSG_WRAP_TABLE, YESHIVOT } from '../constants.js';
+import { MSG_DEV_NOTES, MSG_INFRA_TABLE, MSG_REASONS_TABLE, MSG_WRAP_TABLE, YESHIVOT } from '../constants.js';
 import { S } from '../state.js';
 import { icon } from '../icons.js';
 import { stIcon } from '../../core/icons.js';
+import { richHTML } from '../../core/rich.js';
+import { lsGet, lsSet } from '../../core/storage.js';
+import { getSB } from '../domain.js';
+import { gauthUser } from '../../core/gauth.js';
 
 // מציג הטבלאות במסך הבחירה ולא בתוך הישיבה — הן של הארגון, ומסך שנפתח מתוך מוסד נקרא כמתאר אותו.
 function screenPickHTML() {
@@ -26,6 +30,10 @@ function screenPickHTML() {
       <button class="ys-pick-alt" data-act="inf-open" data-doc="table"><span class="ys-alt-ic">${icon('table')}</span>${esc(MSG_INFRA_TABLE)}</button>
       <button class="ys-pick-alt" data-act="inf-open" data-doc="reasons"><span class="ys-alt-ic">${icon('bulb')}</span>${esc(MSG_REASONS_TABLE)}</button>
       <button class="ys-pick-alt" data-act="inf-open" data-doc="wrappers"><span class="ys-alt-ic">${icon('wrap')}</span>${esc(MSG_WRAP_TABLE)}</button>
+    </div>
+    <div class="ys-notes">
+      <div class="ys-notes-hd"><b>${esc(MSG_DEV_NOTES)}</b><span id="ysNotesSt" class="ys-notes-st"></span></div>
+      ${richHTML('ysNotes', lsGet(DEV_NOTES_LS) || '', { cls: 'ys-notes-txt', ph: 'מה לתקן, מה נעשה…', label: MSG_DEV_NOTES, attrs: 'data-inp="ys-notes" data-chg="ys-notes"' })}
     </div>
   </div>
 </div>
@@ -229,4 +237,42 @@ function yaInfraToggleAll(open) {
   _infPaint();
 }
 
-export { screenPickHTML, yaInfraOpen, yaInfraToggleAll };
+
+// ── התיקונים והעבודה — טקסט חופשי אחד במסך הראשי, מעל המוסדות: שורה אחת ב-ya_notes (מפתח dev), משותפת לכל המכשירים ──
+// המסך הראשי עולה לפני הליבה (המראה והסנכרון נושאים מוסד), ולכן הקריאה והכתיבה — ישר מול הענן, ועותק במכשיר לתצוגה בלי רשת.
+// נשמר בהפסקת הקלדה וביציאה מהשדה; טעינה אינה דורסת שדה שמקלידים בו.
+var DEV_NOTES_LS = 'ya_dev_notes', DEV_NOTES_DIRTY = 'ya_dev_notes_dirty', DEV_NOTES_MS = 1200, _devT = null;
+function _devSt(t) { var e = document.getElementById('ysNotesSt'); if (e) e.textContent = t; }
+// מה שנכתב בלי רשת נשאר במכשיר ומסומן, ונשלח בטעינה הבאה — ואינו נדרס בגרסה שבענן.
+async function devNotesLoad() {
+  if (lsGet(DEV_NOTES_DIRTY)) return devNotesPush(lsGet(DEV_NOTES_LS) || '');
+  var el = document.getElementById('ysNotes');
+  try {
+    var res = await netTimeout(getSB().from('ya_notes').select('value').eq('key', 'dev').maybeSingle());
+    if (res.error) throw res.error;
+    var v = res.data ? res.data.value || '' : '';
+    lsSet(DEV_NOTES_LS, v);
+    if (el && document.activeElement !== el && el.value !== v) el.value = v;
+  } catch (e) { console.warn('[dev-notes] טעינה', errMsg(e)); }
+}
+function devNotesInput() { _devSt(''); clearTimeout(_devT); _devT = setTimeout(devNotesSave, DEV_NOTES_MS); }
+function devNotesSave() {
+  clearTimeout(_devT); _devT = null;
+  var el = document.getElementById('ysNotes'); if (!el) return;
+  var v = el.value;
+  if (v === (lsGet(DEV_NOTES_LS) || '') && !lsGet(DEV_NOTES_DIRTY)) return;
+  lsSet(DEV_NOTES_LS, v);
+  return devNotesPush(v);
+}
+async function devNotesPush(v) {
+  lsSet(DEV_NOTES_DIRTY, '1');
+  try {
+    var u = gauthUser();
+    var res = await netTimeout(getSB().from('ya_notes').upsert({ key: 'dev', value: v, updated_at: Date.now(), updated_by: u ? u.login || null : null }, { onConflict: 'key' }));
+    if (res.error) throw res.error;
+    lsSet(DEV_NOTES_DIRTY, '');
+    _devSt('נשמר');
+  } catch (e) { console.warn('[dev-notes] שמירה', errMsg(e)); _devSt('נשמר במכשיר — יישלח כשתחזור הרשת'); }
+}
+
+export { devNotesInput, devNotesLoad, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll };
