@@ -11,10 +11,10 @@ self.APP = Object.freeze({
   offline: { light: { bg: '#F0F4FA', ink: '#1A2540' }, dark: { bg: '#0d151d', ink: '#e8eef5' } },
   // מפתח anon ציבורי ולא מפתח שירות — ההרשאות נאכפות במסד.
   supabase: {
-    url: 'https://kxbtskqobynewvnckaaz.supabase.co',
+    url: 'https://esnnvjlhsjunfvrqgsaz.supabase.co',
     // האזור של המסד — פונקציות Edge נקראות בו (fnUrl)
-    region: 'ap-southeast-2',
-    key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt4YnRza3FvYnluZXd2bmNrYWF6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMzMDI4NDAsImV4cCI6MjA4ODg3ODg0MH0.WLwPgTJp0Y-p1AuzeXhuHDPWEbWRanVMrvEN4V9Xbeg'
+    region: 'eu-central-1',
+    key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVzbm52amxoc2p1bmZ2cnFnc2F6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDkzNDksImV4cCI6MjExMjkyNTM0OX0.ZQt6_I7inxW2ZDd_ZlMaMd4-X0h8Ab9EoaniZPFVk6I'
   },
   // הכניסה — חובה, בחשבון Google מתוך רשימת המשתמשים (core/gauth.js); דרכים: google · password
   auth: { required: true, ways: ['google'] },

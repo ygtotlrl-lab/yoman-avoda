@@ -188,7 +188,7 @@ public abstract class ShellActivity extends Activity {
             if (scheme == null) return false;
             if (scheme.equals("http") || scheme.equals("https")) {
                 String host = uri.getHost();
-                if (!leave || uri.toString().startsWith(appUrl()) || "kxbtskqobynewvnckaaz.supabase.co".equals(host) || ShellKit.signIn(host)) return false;
+                if (!leave || uri.toString().startsWith(appUrl()) || "esnnvjlhsjunfvrqgsaz.supabase.co".equals(host) || ShellKit.signIn(host)) return false;
                 ShellKit.openOutside(ShellActivity.this, uri);
                 return true;
             }
