@@ -1,15 +1,15 @@
 // app/main.js — העלייה, בחירת הישיבה, מפת הפעולות והניווט
 import { appConfigure, dayToday, getDeviceId, kvParse } from '../core/util.js';
 import { ctxEpoch, ctxStale, ctxSwitch, eraKeys, idEq, pendCount, pendForget,
-         plForget, pushTable, runSave } from '../core/sync.js';
+         plForget, pullStale, pushTable, runSave } from '../core/sync.js';
 import { lsGet, lsOpen, lsRemove, lsSet } from '../core/storage.js';
 import { logAwait } from '../core/log.js';
 import { bootRun } from '../core/boot-run.js';
 import { actWire, alertClose, closeAsk, closeModal, comboFocus, comboInput, comboMake, comboMore, comboPick, dragCancel, dragDown,
          dragMove, dragUp, esc, modalDismiss, openModal, pullRender, shellBare, swApply, swHideUpdate, toast } from '../core/ui.js';
 import { hebrewDate } from '../core/hebrew.js';
-import { CATS_RESET_KEY, MSG_ALREADY_AT, MSG_BOOT_FAIL, MSG_DAY_ARCHIVED, MSG_OFFLINE_LOCAL,
-         MSG_SWITCH_HOME, MSG_SWITCH_YESHIVA, MSG_SYNC_FAIL_LOCAL, MSG_SYNC_PARTIAL,
+import { CATS_RESET_KEY, MSG_ALREADY_AT, MSG_BOOT_FAIL, MSG_DAY_ARCHIVED,
+         MSG_SWITCH_HOME, MSG_SWITCH_YESHIVA,
          MSG_YESHIVA_UNKNOWN, PK_ARC, PK_ENTRY, PK_SET, YA_ROWS_TABLE,
          YESHIVOT } from './constants.js';
 import { S, shell } from './state.js';
@@ -330,15 +330,11 @@ async function syncFromCloud() {
     if (failed.length === 0) _yaMarkSynced();
     pullRender(yaPullDraw);
     if (failed.length === 0 && !S._yaPullLogged) { S._yaPullLogged = true; yaSyncLog('pull', null, null); }
-    if (failed.length >= 3) {
-      toast(MSG_SYNC_FAIL_LOCAL, null, 'warn');
-    } else if (failed.length) {
-      toast(MSG_SYNC_PARTIAL + failed.join(", "), null, 'warn');
-    }
+    if (failed.length) console.error("[sync] נכשלו:", failed.join(", "));
+    pullStale(failed.length > 0);
   } catch(e) {
     console.error("[sync] syncFromCloud:", e);
-    S._yaNetWarned = true;
-    toast(MSG_OFFLINE_LOCAL, null, 'warn');
+    pullStale(true);
   }
 }
 
@@ -450,7 +446,6 @@ function yaResetTenantState() {
   plForget();
   pendForget();
   S._yaLastSyncAt = 0;
-  S._yaNetWarned = false;
   S._yaPullLogged = false;
   S.ENTRIES = [];
   S.ARCHIVE = [];

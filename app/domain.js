@@ -1,15 +1,15 @@
 // app/domain.js — הסנכרון, המיזוג, הארכיון והתאריכים
-import { DAY_MONTHS, MSG_SAVED_LOCAL, MSG_SYNC_BACK, app, dayIso, dayNoon, dayToday, kvParse,
+import { DAY_MONTHS, app, dayIso, dayNoon, dayToday, kvParse,
          netTimeout, sortCompare } from '../core/util.js';
 import { _rowsPaged, ctxEpoch, ctxStale, idEq, mergeCore, mergeWinner, pendConfirmPush, pendHas,
-         pendMark, plStampWrite, pushTable, sbWatch, schedulePush } from '../core/sync.js';
+         pendMark, plStampWrite, pullStale, pushTable, sbWatch, schedulePush } from '../core/sync.js';
 import { MIRROR, mirrorSave } from '../core/mirror.js';
 import { gauthClientOpts } from '../core/gauth.js';
 import { logAction } from '../core/log.js';
 import { pullRender, toast } from '../core/ui.js';
 import { hebrewDate } from '../core/hebrew.js';
 import { CATS_RESET_KEY, DAY_VALUE_MAP, HMO, HUNKNOWN, MSG_CLOUD_NO_FANOUT, MSG_LOCAL_ONLY,
-         MSG_SAVED_CLOUD, PK_ARC, PK_ENTRY, PK_SET, SB_KEY, SB_URL, YA_ROWS_TABLE, YA_SET_KEYS,
+         PK_ARC, PK_ENTRY, PK_SET, SB_KEY, SB_URL, YA_ROWS_TABLE, YA_SET_KEYS,
          YESHIVOT } from './constants.js';
 import { S, shell } from './state.js';
 
@@ -489,9 +489,8 @@ async function yaSyncPushNow() {
     if (rRows.ok) { pendConfirmPush(PK_ENTRY, _t0); pendConfirmPush(PK_ARC, _t0); }
     if (!rRows.ok || !rSet.ok) {
       // אין לחתום last_changed על נתון שלא הגיע — מכשירים אחרים היו מושכים עותק ענני ישן מעל רשומות חדשות.
-      // בלי רשת השמירה הצליחה במכשיר ואינה שגיאה; כשל עם רשת הוא שגיאה.
-      if (!navigator.onLine) toast(MSG_SAVED_LOCAL, null, 'good');
-      else toast(MSG_LOCAL_ONLY, null, 'warn');
+      // בלי רשת השמירה הצליחה במכשיר ואינה שגיאה; כשל עם רשת הוא שגיאה. הדחיפה רצה ברקע — הצלחה אינה אירוע.
+      if (navigator.onLine) toast(MSG_LOCAL_ONLY, null, 'warn');
       return;
     }
     // החותמת נכתבת אחרי הנתונים — מכשיר שרואה אותה מושך נתון שכבר בענן.
@@ -501,7 +500,6 @@ async function yaSyncPushNow() {
     if (ctxStale(_ep)) return;
     if (!rTs.ok) { toast(MSG_CLOUD_NO_FANOUT, null, 'warn'); return; }
     app.PL_CFG.note(stampTs);
-    toast(MSG_SAVED_CLOUD, null, 'good');
 }
 
 // החודש והשנה העבריים מתוך התאריך העברי הנגזר.
@@ -522,8 +520,6 @@ function extractYM(heb) {
 
 function _yaMarkSynced() {
   S._yaLastSyncAt = Date.now();
-  // הכשל נשאר שקט (בדיקה מחזורית כל 3 שניות — טוסט בכל מחזור היה רעש), אבל החזרה נאמרת.
-  if (S._yaNetWarned) { S._yaNetWarned = false; toast(MSG_SYNC_BACK, null, 'good'); }
   // הגיבוי והיומן אינם נתלים כאן — מנגנון שרץ רק כשהסנכרון רץ נעצר בדיוק כשאין סנכרון; הם מופעלים בעלייה.
 }
 
@@ -549,7 +545,7 @@ async function yaPullFromCloud() {
       var arcPanel = document.getElementById("panel-archive");
       if (arcPanel && !arcPanel.classList.contains("is-hidden") && S.arcSelDayKey) pullRender(shell.renderArcDetail);
     }
-  } catch(e) { S._yaNetWarned = true; console.error("[sync] error:", e); }
+  } catch(e) { pullStale(true); console.error("[sync] error:", e); }
 }
 
 // ── משותף למסכים ──

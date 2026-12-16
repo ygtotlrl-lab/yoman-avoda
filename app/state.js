@@ -35,7 +35,6 @@ const S = {
   _lastKnownTimestamp: 0,
   // נכתב על כל שיחה מוצלחת עם הענן, גם במשיכה.
   _yaLastSyncAt: 0,
-  _yaNetWarned: false,
   _infData: undefined,
   _infDoc: undefined,
   _infOpen: undefined

@@ -27,11 +27,8 @@ const SB_KEY = self.APP.supabase.key;
 
 // ── הודעות פר-אפליקציה ──
 
-var MSG_SYNC_FAIL_LOCAL = 'הסנכרון נכשל — עובד עם הנתונים שבמכשיר';
 
-var MSG_SYNC_PARTIAL = 'סנכרון חלקי — נכשל: ';
 
-var MSG_OFFLINE_LOCAL = 'אין חיבור לאינטרנט — עובד עם הנתונים שבמכשיר';
 
 var MSG_DAY_ARCHIVED = 'יום חדש! הרשומות הועברו לארכיון אוטומטית';
 
@@ -49,7 +46,6 @@ var MSG_LOCAL_ONLY = 'נשמר במכשיר בלבד — הענן לא עודכ�
 
 var MSG_CLOUD_NO_FANOUT = 'נשמר בענן, אך מכשירים אחרים לא יעודכנו כעת';
 
-var MSG_SAVED_CLOUD = 'נשמר בענן';
 
 var MSG_SUBTASK_EXISTS = 'תת-המשימה כבר קיימת';
 
@@ -119,9 +115,9 @@ export { CATS_RESET_KEY, DAY_VALUE_MAP, HMO, HUNKNOWN, MSG_ALREADY_AT,
          MSG_BOOT_FAIL, MSG_CLEAR_ALL_BODY, MSG_CLOUD_NO_FANOUT,
          MSG_DAY_ARCHIVED, MSG_EDIT_FORM_CLOSED, MSG_IMG_FAIL, MSG_IMG_OFFLINE,
          MSG_IMG_PREP, MSG_INFRA_TABLE, MSG_RP_PARTS, MSG_LOCAL_ONLY, MSG_NEED_TASK,
-         MSG_NOTHING_TO_SHARE, MSG_NO_CATS, MSG_NO_ROWS, MSG_OFFLINE_LOCAL,
-         MSG_PICK_CATEGORY, MSG_ROW_GONE, MSG_SAVED_CLOUD,
-         MSG_SUBTASK_EXISTS, MSG_DEV_NOTES, MSG_SWITCH_HOME, MSG_SWITCH_YESHIVA, MSG_SYNC_FAIL_LOCAL,
-         MSG_SYNC_PARTIAL, MSG_TASK_EXISTS, MSG_WRAP_TABLE, MSG_REASONS_TABLE, MSG_YESHIVA_UNKNOWN,
+         MSG_NOTHING_TO_SHARE, MSG_NO_CATS, MSG_NO_ROWS,
+         MSG_PICK_CATEGORY, MSG_ROW_GONE,
+         MSG_SUBTASK_EXISTS, MSG_DEV_NOTES, MSG_SWITCH_HOME, MSG_SWITCH_YESHIVA,
+         MSG_TASK_EXISTS, MSG_WRAP_TABLE, MSG_REASONS_TABLE, MSG_YESHIVA_UNKNOWN,
          PK_ARC, PK_ENTRY, PK_SET, SB_KEY, SB_URL, YA_ROWS_TABLE, YA_SET_KEYS, YESHIVOT,
          MSG_NEED_CAT_TASK, ARC_FREE_LABEL };
