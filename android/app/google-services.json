@@ -1,26 +1,36 @@
 {
   "project_info": {
-    "project_number": "1083124359240",
-    "project_id": "ygtotlrl-apps",
-    "storage_bucket": "ygtotlrl-apps.firebasestorage.app"
+    "project_number": "699945389563",
+    "project_id": "ygtotlrl-yoman-avoda",
+    "storage_bucket": "ygtotlrl-yoman-avoda.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1083124359240:android:be219ffe6851a2431fb87d",
+        "mobilesdk_app_id": "1:699945389563:android:1df39b9fd4381aca5c8f5e",
         "android_client_info": {
           "package_name": "com.yoman.avoda"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "699945389563-96qdctvj3i2n8qrd82phmhlmgsu2g0pe.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyC9RqoTsLJ3CW7a54OdQbzbiqMc5ZdzvOk"
+          "current_key": "AIzaSyCojin-gBmL3ASTyaFepL8Qdn8ZPK_xy8U"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "699945389563-96qdctvj3i2n8qrd82phmhlmgsu2g0pe.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
