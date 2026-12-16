@@ -13,7 +13,7 @@ android {
         applicationId "com.yoman.avoda"
         minSdk 21
         targetSdk 34
-        versionCode 59
+        versionCode 60
         versionName "23.5"
     }
 

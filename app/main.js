@@ -9,7 +9,7 @@ import { actWire, alertClose, closeAsk, closeModal, comboFocus, comboInput, comb
          dragMove, dragUp, esc, modalDismiss, openModal, pullRender, shellBare, swApply, swHideUpdate, toast } from '../core/ui.js';
 import { hebrewDate } from '../core/hebrew.js';
 import { CATS_RESET_KEY, MSG_ALREADY_AT, MSG_BOOT_FAIL, MSG_DAY_ARCHIVED, MSG_OFFLINE_LOCAL,
-         MSG_SWITCH_HOME, MSG_SWITCH_YESHIVA, MSG_SYNCED, MSG_SYNC_FAIL_LOCAL, MSG_SYNC_PARTIAL,
+         MSG_SWITCH_HOME, MSG_SWITCH_YESHIVA, MSG_SYNC_FAIL_LOCAL, MSG_SYNC_PARTIAL,
          MSG_YESHIVA_UNKNOWN, PK_ARC, PK_ENTRY, PK_SET, YA_ROWS_TABLE,
          YESHIVOT } from './constants.js';
 import { S, shell } from './state.js';
@@ -330,11 +330,9 @@ async function syncFromCloud() {
     if (failed.length === 0) _yaMarkSynced();
     pullRender(yaPullDraw);
     if (failed.length === 0 && !S._yaPullLogged) { S._yaPullLogged = true; yaSyncLog('pull', null, null); }
-    if (failed.length === 0) {
-      toast(MSG_SYNCED, null, 'good');
-    } else if (failed.length >= 3) {
+    if (failed.length >= 3) {
       toast(MSG_SYNC_FAIL_LOCAL, null, 'warn');
-    } else {
+    } else if (failed.length) {
       toast(MSG_SYNC_PARTIAL + failed.join(", "), null, 'warn');
     }
   } catch(e) {
