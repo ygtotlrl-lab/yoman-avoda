@@ -192,7 +192,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
    דרגתו תפריט ולא נעילה — הוא פותח דיאלוג, וחלון דו-שיח שנפתח מדרגת נעילה קיים ב-DOM ואינו נראה. */
 .yeshiva-select{position:fixed;inset:0;z-index:var(--z-3);background:var(--hdr-bg);
   color:var(--text);display:flex;align-items:flex-start;justify-content:center;
-  font-family:'Heebo',sans-serif;direction:rtl;padding:var(--sp-7);overflow:auto;}
+  font-family:'Heebo',sans-serif;direction:rtl;padding:var(--sp-7);padding-top:calc(3 * var(--sp-7) + env(safe-area-inset-top, 0px));overflow:auto;}
 /* כלל ה-id שמעל גובר על .is-hidden בסגוליות — ולכן מצב הסגירה נכתב כאן. */
 .yeshiva-select.is-hidden{display:none;}
 .ys-pick-card{width:100%;max-width:420px;text-align:center;margin:auto;}
