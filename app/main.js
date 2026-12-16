@@ -22,14 +22,14 @@ import { _yaMarkSynced, arcMove, getSB,
 import { rpSharePart, shareReport } from './domain.report.js';
 import { arcAddCatChange, arcAddEntry, arcAddTaskChange, arcDeleteEntry, arcEditEntry, arcGoDays, arcGoDetail,
          arcGoMonths, arcGoYears, arcSaveEntry, arcToggleEdit, exportArchiveImage, renderArcDetail,
-         renderArchive, screenArchiveHTML } from './screens/archive.js';
+         refreshArchive, renderArchive, screenArchiveHTML } from './screens/archive.js';
 import { addEntry, autoSelectTodayChip, buildCatGrid, buildSubBtns, buildTaskBtns,
          onGregDateChange, pickCat, pickDay, pickSub, pickTask, toggleTaskAll,
          screenEntryHTML } from './screens/entry.js';
 import { clearAll, delEntry, dupEntry, editEntry, renderLog, saveDupEntry, saveEntry,
          screenLogHTML } from './screens/log.js';
 import { GAUTH_ACTIONS, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
-import { devNotesInput, devNotesLoad, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll } from './screens/pick.js';
+import { DEV_NOTES_KEYS, devNotesInput, devNotesLoad, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll } from './screens/pick.js';
 import { addSub, addTask, editSubInline, editTaskInline, removeSub, removeTask,
          renderSettings, saveCatName, saveSettings, saveSubInline, saveTaskInline,
          screenSettingsHTML } from './screens/settings.js';
@@ -83,7 +83,7 @@ var LS_CFG = {
   dismissKey: 'ya_sw_dismissed',
   // מפתח פר-מוסד מוצהר לכל המוסדות ולא לפעיל בלבד — המוסד שאינו פתוח הוא נתון שממתין, ולא שארית.
   keys: function () {
-    var out = [LS_CFG.logKey, LS_CFG.dismissKey, DEV_CFG.key, LOG_CFG.logQueueKey()].concat(eraKeys());
+    var out = [LS_CFG.logKey, LS_CFG.dismissKey, DEV_CFG.key, LOG_CFG.logQueueKey()].concat(eraKeys(), DEV_NOTES_KEYS);
     YESHIVOT.forEach(function (y) {
       var sfx = yaSuffix(y.id);
       yaLsBases().forEach(function (b) { out.push(b + sfx); });
@@ -532,5 +532,5 @@ devNotesLoad();
 
 // הגדרות ושורות יומן נבנים מחדש, ולכן הציור עובר ב-pullRender — שדה פתוח בהם היה נמחק.
 function yaPullDraw() {
-  buildCatGrid(); buildTaskBtns(); buildSubBtns(); renderLog(); renderSettings();
+  buildCatGrid(); buildTaskBtns(); buildSubBtns(); renderLog(); renderSettings(); refreshArchive();
 }

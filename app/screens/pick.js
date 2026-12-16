@@ -241,7 +241,8 @@ function yaInfraToggleAll(open) {
 // ── טיוטת עבודה — טקסט חופשי אחד במסך הראשי, מעל המוסדות: שורה אחת ב-ya_notes (מפתח dev), משותפת לכל המכשירים ──
 // המסך הראשי עולה לפני הליבה (המראה והסנכרון נושאים מוסד), ולכן הקריאה והכתיבה — ישר מול הענן, ועותק במכשיר לתצוגה בלי רשת.
 // נשמר בהפסקת הקלדה וביציאה מהשדה; טעינה אינה דורסת שדה שמקלידים בו.
-var DEV_NOTES_LS = 'ya_dev_notes', DEV_NOTES_DIRTY = 'ya_dev_notes_dirty', DEV_NOTES_MS = 1200, _devT = null;
+// שני המפתחות במרשם המכשיר (DEV_NOTES_KEYS ⟵ LS_CFG.keys) — מפתח שאינו במרשם נמחק בעלייה, והשדה עלה ריק עד שהענן ענה.
+var DEV_NOTES_LS = 'ya_dev_notes', DEV_NOTES_DIRTY = 'ya_dev_notes_dirty', DEV_NOTES_KEYS = [DEV_NOTES_LS, DEV_NOTES_DIRTY], DEV_NOTES_MS = 1200, _devT = null;
 function _devSt(t) { var e = document.getElementById('ysNotesSt'); if (e) e.textContent = t; }
 // מה שנכתב בלי רשת נשאר במכשיר ומסומן, ונשלח בטעינה הבאה — ואינו נדרס בגרסה שבענן.
 async function devNotesLoad() {
@@ -275,4 +276,4 @@ async function devNotesPush(v) {
   } catch (e) { console.warn('[dev-notes] שמירה', errMsg(e)); _devSt('נשמר במכשיר — יישלח כשתחזור הרשת'); }
 }
 
-export { devNotesInput, devNotesLoad, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll };
+export { DEV_NOTES_KEYS, devNotesInput, devNotesLoad, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll };

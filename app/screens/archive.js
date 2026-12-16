@@ -370,6 +370,17 @@ function renderArchive() {
   }
 }
 
+// אחרי משיכה — הרמה הפתוחה מצוירת מחדש במקומה, בלי לחזור לחודש של היום כמו בכניסה למסך.
+function refreshArchive() {
+  var p = document.getElementById('panel-archive');
+  if (!p || p.classList.contains('is-hidden')) return;
+  if (S.arcSelDayKey) renderArcDetail();
+  else if (S.arcSelMonth) renderArcDays(S.arcSelYear, S.arcSelMonth);
+  else if (S.arcSelYear) renderArcMonths(S.arcSelYear);
+  else renderArcYears();
+  renderArcBreadcrumb();
+}
+
 // היום מזוהה במפתחו — הרשומות והכותרת נגזרים ממנו.
 function exportArchiveImage(dayKey) {
   var d = getAllArchiveDays()[dayKey];
@@ -428,4 +439,4 @@ function arcSaveEntry(dayKey, entryId) {
 
 export { arcAddCatChange, arcAddEntry, arcAddTaskChange, arcDeleteEntry, arcEditEntry, arcGoDays, arcGoDetail,
          arcGoMonths, arcGoYears, arcSaveEntry, arcToggleEdit, exportArchiveImage, renderArcDetail,
-         renderArchive, screenArchiveHTML };
+         refreshArchive, renderArchive, screenArchiveHTML };
