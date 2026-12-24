@@ -1,7 +1,7 @@
 // app/screens/pick.js — בחירת הישיבה ומציג הטבלאות: טבלת התשתית ותקן מעטפות האתרים
 import { errMsg, netTimeout } from '../../core/util.js';
 import { esc, openModal } from '../../core/ui.js';
-import { MSG_DEV_NOTES, MSG_INFRA_TABLE, MSG_REASONS_TABLE, MSG_WRAP_TABLE, YESHIVOT } from '../constants.js';
+import { MSG_DEV_NOTES, MSG_INFRA_TABLE, MSG_REASONS_TABLE, MSG_USAGE, MSG_WRAP_TABLE, YESHIVOT } from '../constants.js';
 import { S } from '../state.js';
 import { icon } from '../icons.js';
 import { stIcon } from '../../core/icons.js';
@@ -31,6 +31,7 @@ function screenPickHTML() {
       <button class="ys-pick-alt" data-act="inf-open" data-doc="reasons"><span class="ys-alt-ic">${icon('bulb')}</span>${esc(MSG_REASONS_TABLE)}</button>
       <button class="ys-pick-alt" data-act="inf-open" data-doc="wrappers"><span class="ys-alt-ic">${icon('wrap')}</span>${esc(MSG_WRAP_TABLE)}</button>
     </div>
+    <button class="ys-pick-wide" data-act="usage" data-u="open"><span class="ys-alt-ic">${icon('chart')}</span>${esc(MSG_USAGE)}</button>
     <div class="ys-notes">
       <div class="ys-notes-hd"><b>${esc(MSG_DEV_NOTES)}</b><span id="ysNotesSt" class="ys-notes-st"></span></div>
       ${richHTML('ysNotes', lsGet(DEV_NOTES_LS) || '', { cls: 'ys-notes-txt', label: MSG_DEV_NOTES, attrs: 'data-inp="ys-notes" data-chg="ys-notes"' })}

@@ -30,6 +30,7 @@ var PATHS = {
   // מסך הבחירה — אייקון לכל טבלה: התשתית · ההנמקות · המעטפות
   bulb:     '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
   wrap:     '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M3 7v10M21 7v10M11 18.5h2"/>',
+  chart:    '<path d="M4 20.5h16"/><rect x="5" y="12" width="3.4" height="6" rx="1"/><rect x="10.3" y="5" width="3.4" height="13" rx="1"/><rect x="15.6" y="9" width="3.4" height="9" rx="1"/>',
   retry:    '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4h-4"/>'
 };
 

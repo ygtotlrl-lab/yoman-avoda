@@ -29,6 +29,7 @@ import { addEntry, autoSelectTodayChip, buildCatGrid, buildSubBtns, buildTaskBtn
 import { clearAll, delEntry, dupEntry, editEntry, renderLog, saveDupEntry, saveEntry,
          screenLogHTML } from './screens/log.js';
 import { GAUTH_ACTIONS, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
+import { USAGE_LS_KEYS, usageAct } from './screens/usage.js';
 import { DEV_NOTES_KEYS, devNotesInput, devNotesLoad, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll, yaMarkSVG } from './screens/pick.js';
 import { addSub, addTask, editSubInline, editTaskInline, removeSub, removeTask,
          renderSettings, saveCatName, saveSettings, saveSubInline, saveTaskInline,
@@ -83,7 +84,7 @@ var LS_CFG = {
   dismissKey: 'ya_sw_dismissed',
   // מפתח פר-מוסד מוצהר לכל המוסדות ולא לפעיל בלבד — המוסד שאינו פתוח הוא נתון שממתין, ולא שארית.
   keys: function () {
-    var out = [LS_CFG.logKey, LS_CFG.dismissKey, DEV_CFG.key, LOG_CFG.logQueueKey()].concat(eraKeys(), DEV_NOTES_KEYS);
+    var out = [LS_CFG.logKey, LS_CFG.dismissKey, DEV_CFG.key, LOG_CFG.logQueueKey()].concat(eraKeys(), DEV_NOTES_KEYS, USAGE_LS_KEYS);
     YESHIVOT.forEach(function (y) {
       var sfx = yaSuffix(y.id);
       yaLsBases().forEach(function (b) { out.push(b + sfx); });
@@ -233,6 +234,7 @@ var DOM_ACTIONS = {
   'pick-day':       function (el) { pickDay(el, el.getAttribute('data-day')); },
   'pick-yeshiva':   function (el) { selectYeshiva(el.getAttribute('data-yeshiva')); },
   'open-yeshiva-picker': function () { yaPickYeshiva(); },
+  'usage':          function (el) { return usageAct(el); },
   'inf-open':       function (el) { return yaInfraOpen(el.getAttribute('data-doc')); },
   'inf-all':        function (el) { yaInfraToggleAll(el.getAttribute('data-open') === '1'); },
   'switch-yeshiva': function (el) { yaConfirmSwitch(el.getAttribute('data-yeshiva')); },
