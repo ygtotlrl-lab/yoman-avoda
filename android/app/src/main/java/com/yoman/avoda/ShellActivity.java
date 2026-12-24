@@ -21,6 +21,7 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 import androidx.core.splashscreen.SplashScreen;
+import androidx.core.splashscreen.SplashScreenViewProvider;
 import android.content.ClipData;
 import android.provider.MediaStore;
 import androidx.core.content.FileProvider;
@@ -58,14 +59,16 @@ public abstract class ShellActivity extends Activity {
     // נדלק כשדף אמיתי כלשהו צויר — כך שגיאה מאוחרת אינה מוחקת אפליקציה חיה.
     private boolean loadedOnce = false;
 
-    // מסך הפתיחה — האייקון במרכז על רקע לבן, לפחות SPLASH_MIN_MS ועד שהמסך הראשון צויר: #view מלא, ובלי מציין הטעינה של הדף.
-    // אות שלא מגיע — המסך יורד ממילא אחרי SPLASH_MAX_MS.
-    private static final long SPLASH_MIN_MS = 1000;
+    // מסך הפתיחה — האייקון במרכז על רקע לבן, SPLASH_MIN_MS בכל פתיחה, ועד שהמסך הראשון מוכן: #view מלא, ובלי מציין הטעינה של הדף —
+    // לא בתוכו ולא מעליו (view-boot, שיורד כשהגופן והתמונות מוכנים). אות שלא מגיע — המסך יורד ממילא אחרי SPLASH_MAX_MS.
+    // ביציאה הסמל גדל מעט ונמוג אל האפליקציה (SPLASH_OUT_MS).
+    private static final long SPLASH_MIN_MS = 1200;
+    private static final long SPLASH_OUT_MS = 220;
     private static final long SPLASH_MAX_MS = 3000;
     private long splashAt = 0;
     private static final long SPLASH_POLL_MS = 100;
     private static final String SPLASH_READY_JS =
-        "(function(){var v=document.getElementById('view');return !!v&&v.childElementCount>0&&!v.querySelector('.view-loading');})()";
+        "(function(){var v=document.getElementById('view');return !!v&&v.childElementCount>0&&!document.querySelector('.view-loading');})()";
     private boolean shellReady = false;
 
     private void splashPoll() {
@@ -86,6 +89,13 @@ public abstract class ShellActivity extends Activity {
         splash.setKeepOnScreenCondition(new SplashScreen.KeepOnScreenCondition() {
             @Override public boolean shouldKeepOnScreen() {
                 return !shellReady || android.os.SystemClock.uptimeMillis() - splashAt < SPLASH_MIN_MS;
+            }
+        });
+        splash.setOnExitAnimationListener(new SplashScreen.OnExitAnimationListener() {
+            @Override public void onSplashScreenExit(final SplashScreenViewProvider p) {
+                // בפתיחה מהתראה יש מכשירים שהמערכת מציגה בהם מסך פתיחה בלי סמל — רק הרקע נמוג
+                try { p.getIconView().animate().scaleX(1.12f).scaleY(1.12f).setDuration(SPLASH_OUT_MS); } catch (RuntimeException e) { android.util.Log.w("Shell", "splash icon", e); }
+                p.getView().animate().alpha(0f).setDuration(SPLASH_OUT_MS).withEndAction(new Runnable() { @Override public void run() { p.remove(); } });
             }
         });
 
@@ -163,8 +173,33 @@ public abstract class ShellActivity extends Activity {
         // תמיד טוענים את האתר — גם כשהמערכת סגרה את האפליקציה ברקע ובנתה אותה מחדש: restoreState אינו משחזר
         // את התצוגה, והחזרה מהרקע הייתה נפתחת על מסך לבן. האתר עצמו זוכר את המסך ואת הבחירה.
         // קישור לכתובת האפליקציה מאפליקציה אחרת — נפתח בדף שלו.
+        // לחיצה על התראה — נפתח במקום שלה (?go=…, goTake בליבה).
         Uri link = getIntent().getData();
-        webView.loadUrl(link != null && link.toString().startsWith(appUrl()) ? link.toString() : appUrl());
+        String go = goOf(getIntent());
+        webView.loadUrl(go != null ? appUrl() + "?go=" + go
+            : link != null && link.toString().startsWith(appUrl()) ? link.toString() : appUrl());
+    }
+
+    // המקום שההתראה מובילה אליו (url = ?go=…) — רק בצורה שהשער מתיר; אחרת null
+    private static String goOf(Intent i) {
+        String u = i == null ? null : i.getStringExtra("url");
+        return u != null && u.matches("\\?go=[\\w:.-]{1,80}") ? u.substring(4) : null;
+    }
+
+    // האפליקציה כבר פתוחה (singleTask): לחיצה על התראה — המקום בדף הפתוח (window.shellGo), ובלעדיו טעינה במקום;
+    // וקישור לכתובת האפליקציה מאפליקציה אחרת — נפתח בדף שלו
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (webView == null) return;
+        final String go = goOf(intent);
+        Uri link = intent.getData();
+        if (go != null) {
+            webView.evaluateJavascript("window.shellGo ? (window.shellGo('" + go + "'), 1) : 0", new ValueCallback<String>() {
+                @Override public void onReceiveValue(String r) { if (!"1".equals(r)) webView.loadUrl(appUrl() + "?go=" + go); }
+            });
+        } else if (link != null && link.toString().startsWith(appUrl())) webView.loadUrl(link.toString());
     }
 
     private class ShellWebViewClient extends WebViewClient {
