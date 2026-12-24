@@ -29,7 +29,7 @@ import { addEntry, autoSelectTodayChip, buildCatGrid, buildSubBtns, buildTaskBtn
 import { clearAll, delEntry, dupEntry, editEntry, renderLog, saveDupEntry, saveEntry,
          screenLogHTML } from './screens/log.js';
 import { GAUTH_ACTIONS, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
-import { DEV_NOTES_KEYS, devNotesInput, devNotesLoad, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll } from './screens/pick.js';
+import { DEV_NOTES_KEYS, devNotesInput, devNotesLoad, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll, yaMarkSVG } from './screens/pick.js';
 import { addSub, addTask, editSubInline, editTaskInline, removeSub, removeTask,
          renderSettings, saveCatName, saveSettings, saveSubInline, saveTaskInline,
          screenSettingsHTML } from './screens/settings.js';
@@ -459,14 +459,14 @@ function yaResetTenantState() {
 
 // הסמל — מסך ראשי או מוסד אחר: המסך הראשי נפתח מעל המוסד הנוכחי, והמוסד נשאר טעון עד שנבחר אחר.
 function yaPickYeshiva() {
-  var listHTML = '<div class="yeshiva-list"><button class="btn-sm yeshiva-pick yeshiva-home" data-act="pick-home">' + esc(MSG_SWITCH_HOME) + '</button>';
-  for (var i = 0; i < YESHIVOT.length; i++) {
-    var cur = idEq(YESHIVOT[i].id, S.YESHIVA);
-    listHTML += '<button class="btn-sm yeshiva-pick' +
-            (cur ? ' is-current' : '') + '" data-act="switch-yeshiva" data-yeshiva="' + YESHIVOT[i].id + '">' +
-            esc(YESHIVOT[i].name) + '</button>'; // הנוכחי — בהיר בלבד, בלי סימון נוסף
+  function tile(cls, attrs, pic, name) {
+    return '<button class="yeshiva-tile' + cls + '" ' + attrs + '><span class="yeshiva-pic">' + pic + '</span><span class="yeshiva-nm">' + esc(name) + '</span></button>';
   }
-  listHTML += '</div>';
+  var listHTML = '<div class="yeshiva-list">' + YESHIVOT.map(function (y) {
+    var cur = idEq(y.id, S.YESHIVA);
+    return tile(cur ? ' is-current' : '', 'data-act="switch-yeshiva" data-yeshiva="' + y.id + '"' + (cur ? ' aria-current="true"' : ''),
+      '<img src="' + y.logo + '" alt="">', y.name);
+  }).join('') + tile('', 'data-act="pick-home"', yaMarkSVG('yeshiva-mark'), MSG_SWITCH_HOME) + '</div>';
   openModal(MSG_SWITCH_YESHIVA, listHTML, '');
 }
 

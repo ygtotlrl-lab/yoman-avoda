@@ -10,17 +10,17 @@ import { lsGet, lsSet } from '../../core/storage.js';
 import { getSB } from '../domain.js';
 import { gauthUser } from '../../core/gauth.js';
 
+// סמל היומן — במסך הבחירה ובאריח «מסך ראשי» שבחלון ההחלפה.
+function yaMarkSVG(cls) {
+  return `<svg class="${cls}" viewBox="0 0 268 264" aria-hidden="true" focusable="false"><rect x="72" y="0" width="196" height="48" rx="24" opacity="0.6"></rect><rect x="0" y="72" width="268" height="48" rx="24" opacity="0.73"></rect><rect x="28" y="144" width="240" height="48" rx="24" opacity="0.87"></rect><rect x="114" y="216" width="154" height="48" rx="24" opacity="1"></rect></svg>`;
+}
+
 // מציג הטבלאות במסך הבחירה ולא בתוך הישיבה — הן של הארגון, ומסך שנפתח מתוך מוסד נקרא כמתאר אותו.
 function screenPickHTML() {
   return `
 <div id="yeshivaSelect" class="yeshiva-select">
   <div class="ys-pick-card">
-    <svg class="ys-pick-mark" viewBox="0 0 268 264" aria-hidden="true" focusable="false">
-      <rect x="72" y="0" width="196" height="48" rx="24" opacity="0.6"></rect>
-      <rect x="0" y="72" width="268" height="48" rx="24" opacity="0.73"></rect>
-      <rect x="28" y="144" width="240" height="48" rx="24" opacity="0.87"></rect>
-      <rect x="114" y="216" width="154" height="48" rx="24" opacity="1"></rect>
-    </svg>
+    ${yaMarkSVG('ys-pick-mark')}
     <h1 class="ys-pick-h1">יומן עבודה</h1>
     <div class="ys-pick-lead">בחר ישיבה</div>
     <div class="ys-pick-btns">${YESHIVOT.map(function (y) {
@@ -276,4 +276,4 @@ async function devNotesPush(v) {
   } catch (e) { console.warn('[dev-notes] שמירה', errMsg(e)); _devSt('נשמר במכשיר — יישלח כשתחזור הרשת'); }
 }
 
-export { DEV_NOTES_KEYS, devNotesInput, devNotesLoad, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll };
+export { DEV_NOTES_KEYS, devNotesInput, devNotesLoad, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll, yaMarkSVG };
