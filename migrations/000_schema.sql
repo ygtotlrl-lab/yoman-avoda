@@ -65,6 +65,14 @@ create table if not exists public.ya_users (
   constraint ya_users_role_check CHECK ((role = ANY (ARRAY['admin'::text, 'manager'::text, 'junior'::text])))
 );
 
+-- מסך השימוש באפליקציות — אותו אדם בכמה חשבונות: גיבוב החשבון (hid שב-sh_usage_report) ושם אחד; נקראת ונכתבת בשרת בלבד
+create table if not exists public.ya_usage_people (
+  hid text not null,
+  name text not null,
+  constraint ya_usage_people_pkey PRIMARY KEY (hid),
+  constraint ya_usage_people_req CHECK (((btrim(hid) <> ''::text) AND (btrim(name) <> ''::text)))
+);
+
 create index if not exists ya_entries_yeshiva_archived_client_idx ON public.ya_entries USING btree (yeshiva, archived, client_id);
 create index if not exists ya_entries_yeshiva_archived_updated_idx ON public.ya_entries USING btree (yeshiva, archived, updated_at DESC);
 create index if not exists ya_entries_yeshiva_updated_idx ON public.ya_entries USING btree (yeshiva, updated_at DESC);
@@ -91,6 +99,8 @@ grant all on table public.ya_settings_rishon to service_role;
 revoke all on table public.ya_notes from anon, authenticated;
 grant select, insert, update on table public.ya_notes to authenticated;
 grant all on table public.ya_notes to service_role;
+revoke all on table public.ya_usage_people from anon, authenticated;
+grant all on table public.ya_usage_people to service_role;
 revoke all on table public.ya_users from anon, authenticated;
 grant select on table public.ya_users to authenticated;
 grant all on table public.ya_users to service_role;
@@ -107,6 +117,7 @@ create policy ya_settings_rishon_users on public.ya_settings_rishon as permissiv
 alter table public.ya_notes enable row level security;
 drop policy if exists ya_notes_users on public.ya_notes;
 create policy ya_notes_users on public.ya_notes as permissive for all to authenticated using ((select ya_is_user())) with check ((select ya_is_user()));
+alter table public.ya_usage_people enable row level security;
 alter table public.ya_users enable row level security;
 drop policy if exists ya_users_select on public.ya_users;
 create policy ya_users_select on public.ya_users as permissive for select to authenticated using ((select ya_is_user()) and login = lower((select auth.jwt()) ->> 'email'));
