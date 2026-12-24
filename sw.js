@@ -1,7 +1,7 @@
 // sw.js — service worker של האפליקציה
 importScripts('./app.config.js');
 // מכאן נגזרת גרסת האפליקציה שבבאנר.
-var CACHE_NAME = self.APP.id + '-v520';
+var CACHE_NAME = self.APP.id + '-v521';
 
 var CORE = [
   './',
@@ -45,6 +45,7 @@ var CORE = [
   './icons/badge-96.af469be2.png',
   './icons/icon-512.4595273e.png',
   './icons/icon-maskable-512.2f1f36af.png',
+  './icons/splash.05864629.png',
   // לוגואי המוסדות מוטמנים מראש — בלעדיהם הכותרת נשארת בלי לוגו אופליין.
   './logos/rishon.png',
   './logos/ramataviv.png'
