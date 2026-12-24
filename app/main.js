@@ -462,11 +462,11 @@ function yaPickYeshiva() {
   function tile(cls, attrs, pic, name) {
     return '<button class="yeshiva-tile' + cls + '" ' + attrs + '><span class="yeshiva-pic">' + pic + '</span><span class="yeshiva-nm">' + esc(name) + '</span></button>';
   }
-  var listHTML = '<div class="yeshiva-list">' + YESHIVOT.map(function (y) {
+  var listHTML = '<div class="yeshiva-list">' + tile('', 'data-act="pick-home"', yaMarkSVG('yeshiva-mark'), MSG_SWITCH_HOME) + YESHIVOT.map(function (y) {
     var cur = idEq(y.id, S.YESHIVA);
     return tile(cur ? ' is-current' : '', 'data-act="switch-yeshiva" data-yeshiva="' + y.id + '"' + (cur ? ' aria-current="true"' : ''),
       '<img src="' + y.logo + '" alt="">', y.name);
-  }).join('') + tile('', 'data-act="pick-home"', yaMarkSVG('yeshiva-mark'), MSG_SWITCH_HOME) + '</div>';
+  }).join('') + '</div>';
   openModal(MSG_SWITCH_YESHIVA, listHTML, '');
 }
 

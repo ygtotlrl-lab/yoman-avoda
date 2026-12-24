@@ -396,7 +396,8 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 /* הסמלים בכחול שלהם — ולכן על לבן גם בערכה הכהה */
 .yeshiva-pic{display:flex;align-items:center;justify-content:center;width:62%;max-width:96px;aspect-ratio:1;background:#fff;border-radius:var(--r-4);overflow:hidden}
 .yeshiva-pic img{width:118%;max-width:none;flex:none}
-.yeshiva-mark{width:62%;fill:#2A4E8C}
+/* רוחב הסמל עצמו — כמו הסמלים שבקובצי המוסדות (שני שלישים מהקובץ, ב-118%) */
+.yeshiva-mark{width:79%;fill:#2A4E8C}
 .yeshiva-nm{font-size:var(--fs-2);font-weight:800;line-height:1.2;white-space:nowrap}
 .rp-parts{display:flex;gap:var(--sp-5);flex-direction:column}
 .rp-part{display:flex;align-items:center;justify-content:center;gap:var(--sp-4);background:var(--brand-fill);color:var(--on-brand);padding:var(--sp-6);font-size:var(--fs-4);font-weight:800}
