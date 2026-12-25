@@ -196,10 +196,11 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 /* כלל ה-id שמעל גובר על .is-hidden בסגוליות — ולכן מצב הסגירה נכתב כאן. */
 .yeshiva-select.is-hidden{display:none;}
 .ys-pick-card{width:100%;max-width:420px;text-align:center;margin:auto;}
-/* טיוטת עבודה — בחלון: שדה טקסט חופשי גבוה, ובתחתית — מצב השמירה, B ו-U */
-.ys-notes-ft{flex:1;display:flex;align-items:center;gap:var(--sp-4)}
-.modal-foot .ys-notes-ft .rich-cmd{flex:none;width:40px;min-width:0;height:36px;min-height:0;font-size:var(--fs-3)}
-.ys-notes-st{flex:1;font-size:var(--fs-1);color:var(--text-3)}
+/* טיוטת עבודה — בחלון: שורת B ו-U ומצב השמירה, שנשארת בראש החלון כשהטקסט נגלל, ומתחתיה שדה טקסט חופשי */
+#modal-body:has(> .ys-notes-bar){padding-top:0}
+.ys-notes-bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:var(--sp-4);padding:var(--sp-5) 0;background:var(--card);border-bottom:1px solid var(--border)}
+#modal-body .ys-notes-bar .rich-cmd{flex:none;width:40px;min-width:0;height:36px;min-height:0;font-size:var(--fs-3)}
+.ys-notes-st{flex:1;text-align:end;font-size:var(--fs-1);color:var(--text-3)}
 #modal-body .ys-notes-txt{min-height:min(52vh,460px);box-sizing:border-box;padding:var(--sp-5);font-size:var(--fs-3);line-height:1.6;color:var(--text)}
 .ys-pick-mark{width:112px;height:110px;display:block;margin:0 auto var(--sp-6);fill:var(--mark);}
 /* padding ולא margin — margin נבלע במרווח של בחר ישיבה שמתחתיו */

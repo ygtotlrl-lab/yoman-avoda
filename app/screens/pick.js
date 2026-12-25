@@ -256,10 +256,11 @@ async function devNotesLoad() {
   } catch (e) { console.warn('[dev-notes] טעינה', errMsg(e)); }
 }
 function devNotesOpen() {
-  openModal(MSG_DEV_NOTES, richHTML('ysNotes', lsGet(DEV_NOTES_LS) || '', { cls: 'ys-notes-txt', label: MSG_DEV_NOTES, bar: false, attrs: 'data-inp="ys-notes" data-chg="ys-notes"' }),
-    '<div class="ys-notes-ft"><span id="ysNotesSt" class="ys-notes-st"></span>' +
+  openModal(MSG_DEV_NOTES, '<div class="ys-notes-bar">' +
     '<button type="button" class="rich-cmd" data-rich-cmd="bold" data-rich-for="ysNotes" aria-label="הדגשה"><b>B</b></button>' +
-    '<button type="button" class="rich-cmd" data-rich-cmd="underline" data-rich-for="ysNotes" aria-label="קו תחתון"><u>U</u></button></div>', icon('edit'));
+    '<button type="button" class="rich-cmd" data-rich-cmd="underline" data-rich-for="ysNotes" aria-label="קו תחתון"><u>U</u></button>' +
+    '<span id="ysNotesSt" class="ys-notes-st"></span></div>' +
+    richHTML('ysNotes', lsGet(DEV_NOTES_LS) || '', { cls: 'ys-notes-txt', label: MSG_DEV_NOTES, bar: false, attrs: 'data-inp="ys-notes" data-chg="ys-notes"' }), '', icon('edit'));
   devNotesLoad();
 }
 function devNotesInput() {
