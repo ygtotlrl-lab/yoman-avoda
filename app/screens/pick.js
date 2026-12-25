@@ -32,10 +32,7 @@ function screenPickHTML() {
       <button class="ys-pick-alt" data-act="inf-open" data-doc="wrappers"><span class="ys-alt-ic">${icon('wrap')}</span>${esc(MSG_WRAP_TABLE)}</button>
     </div>
     <button class="ys-pick-wide" data-act="usage" data-u="open"><span class="ys-alt-ic">${icon('chart')}</span>${esc(MSG_USAGE)}</button>
-    <div class="ys-notes">
-      <div class="ys-notes-hd"><b>${esc(MSG_DEV_NOTES)}</b><span id="ysNotesSt" class="ys-notes-st"></span></div>
-      ${richHTML('ysNotes', lsGet(DEV_NOTES_LS) || '', { cls: 'ys-notes-txt', label: MSG_DEV_NOTES, attrs: 'data-inp="ys-notes" data-chg="ys-notes"' })}
-    </div>
+    <button class="ys-pick-wide" data-act="dev-notes"><span class="ys-alt-ic">${icon('edit')}</span>${esc(MSG_DEV_NOTES)}</button>
   </div>
 </div>
 `;
@@ -239,9 +236,9 @@ function yaInfraToggleAll(open) {
 }
 
 
-// ── טיוטת עבודה — טקסט חופשי אחד במסך הראשי, מעל המוסדות: שורה אחת ב-ya_notes (מפתח dev), משותפת לכל המכשירים ──
+// ── טיוטת עבודה — טקסט חופשי אחד, בחלון שנפתח מכפתור במסך הראשי: שורה אחת ב-ya_notes (מפתח dev), משותפת לכל המכשירים ──
 // המסך הראשי עולה לפני הליבה (המראה והסנכרון נושאים מוסד), ולכן הקריאה והכתיבה — ישר מול הענן, ועותק במכשיר לתצוגה בלי רשת.
-// נשמר בהפסקת הקלדה וביציאה מהשדה; טעינה אינה דורסת שדה שמקלידים בו.
+// נשמר במכשיר בכל הקלדה (כך שסגירת החלון אינה מאבדת דבר), ובענן — בהפסקת הקלדה וביציאה מהשדה; טעינה אינה דורסת שדה שמקלידים בו.
 // שני המפתחות במרשם המכשיר (DEV_NOTES_KEYS ⟵ LS_CFG.keys) — מפתח שאינו במרשם נמחק בעלייה, והשדה עלה ריק עד שהענן ענה.
 var DEV_NOTES_LS = 'ya_dev_notes', DEV_NOTES_DIRTY = 'ya_dev_notes_dirty', DEV_NOTES_KEYS = [DEV_NOTES_LS, DEV_NOTES_DIRTY], DEV_NOTES_MS = 1200, _devT = null;
 function _devSt(t) { var e = document.getElementById('ysNotesSt'); if (e) e.textContent = t; }
@@ -253,18 +250,26 @@ async function devNotesLoad() {
     var res = await netTimeout(getSB().from('ya_notes').select('value').eq('key', 'dev').maybeSingle());
     if (res.error) throw res.error;
     var v = res.data ? res.data.value || '' : '';
+    if (lsGet(DEV_NOTES_DIRTY)) return; // הוקלד בזמן הטעינה — מה שבמכשיר חדש יותר
     lsSet(DEV_NOTES_LS, v);
     if (el && document.activeElement !== el && el.value !== v) el.value = v;
   } catch (e) { console.warn('[dev-notes] טעינה', errMsg(e)); }
 }
-function devNotesInput() { _devSt(''); clearTimeout(_devT); _devT = setTimeout(devNotesSave, DEV_NOTES_MS); }
+function devNotesOpen() {
+  openModal(MSG_DEV_NOTES, richHTML('ysNotes', lsGet(DEV_NOTES_LS) || '', { cls: 'ys-notes-txt', label: MSG_DEV_NOTES, bar: false, attrs: 'data-inp="ys-notes" data-chg="ys-notes"' }),
+    '<div class="ys-notes-ft"><span id="ysNotesSt" class="ys-notes-st"></span>' +
+    '<button type="button" class="rich-cmd" data-rich-cmd="bold" data-rich-for="ysNotes" aria-label="הדגשה"><b>B</b></button>' +
+    '<button type="button" class="rich-cmd" data-rich-cmd="underline" data-rich-for="ysNotes" aria-label="קו תחתון"><u>U</u></button></div>', icon('edit'));
+  devNotesLoad();
+}
+function devNotesInput() {
+  var el = document.getElementById('ysNotes'); if (!el) return;
+  lsSet(DEV_NOTES_LS, el.value); lsSet(DEV_NOTES_DIRTY, '1');
+  _devSt(''); clearTimeout(_devT); _devT = setTimeout(devNotesSave, DEV_NOTES_MS);
+}
 function devNotesSave() {
   clearTimeout(_devT); _devT = null;
-  var el = document.getElementById('ysNotes'); if (!el) return;
-  var v = el.value;
-  if (v === (lsGet(DEV_NOTES_LS) || '') && !lsGet(DEV_NOTES_DIRTY)) return;
-  lsSet(DEV_NOTES_LS, v);
-  return devNotesPush(v);
+  if (lsGet(DEV_NOTES_DIRTY)) return devNotesPush(lsGet(DEV_NOTES_LS) || '');
 }
 async function devNotesPush(v) {
   lsSet(DEV_NOTES_DIRTY, '1');
@@ -272,9 +277,9 @@ async function devNotesPush(v) {
     var u = gauthUser();
     var res = await netTimeout(getSB().from('ya_notes').upsert({ key: 'dev', value: v, updated_at: Date.now(), updated_by: u ? u.login || null : null }, { onConflict: 'key' }));
     if (res.error) throw res.error;
-    lsSet(DEV_NOTES_DIRTY, '');
+    if ((lsGet(DEV_NOTES_LS) || '') === v) lsSet(DEV_NOTES_DIRTY, ''); // הוקלד עוד בזמן השליחה — נשאר ממתין
     _devSt('נשמר');
   } catch (e) { console.warn('[dev-notes] שמירה', errMsg(e)); _devSt('נשמר במכשיר — יישלח כשתחזור הרשת'); }
 }
 
-export { DEV_NOTES_KEYS, devNotesInput, devNotesLoad, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll, yaMarkSVG };
+export { DEV_NOTES_KEYS, devNotesInput, devNotesLoad, devNotesOpen, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll, yaMarkSVG };

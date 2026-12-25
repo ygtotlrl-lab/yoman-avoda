@@ -196,13 +196,11 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 /* כלל ה-id שמעל גובר על .is-hidden בסגוליות — ולכן מצב הסגירה נכתב כאן. */
 .yeshiva-select.is-hidden{display:none;}
 .ys-pick-card{width:100%;max-width:420px;text-align:center;margin:auto;}
-/* טיוטת עבודה — מתחת לשלושת הקישורים: כותרת קטנה ושדה טקסט חופשי לבן, באותו קו של הכרטיסיות */
-.ys-notes{margin-top:var(--sp-7);text-align:start}
-.ys-notes-hd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-4);margin-bottom:var(--sp-6);font-size:var(--fs-3);color:var(--mark)}
-.ys-notes-st{font-size:var(--fs-1);color:var(--text-3)}
-.ys-notes-txt{min-height:180px;box-sizing:border-box;padding:var(--sp-5);background:var(--card);border:1px solid var(--hdr-line);border-radius:var(--r-5);
-  font-size:var(--fs-3);line-height:1.6;box-shadow:0 1px 0 var(--hdr-line),0 6px 14px var(--shadow)}
-.ys-notes-txt:focus{border-color:var(--mark)}
+/* טיוטת עבודה — בחלון: שדה טקסט חופשי גבוה, ובתחתית — מצב השמירה, B ו-U */
+.ys-notes-ft{flex:1;display:flex;align-items:center;gap:var(--sp-4)}
+.modal-foot .ys-notes-ft .rich-cmd{flex:none;width:40px;min-width:0;height:36px;min-height:0;font-size:var(--fs-3)}
+.ys-notes-st{flex:1;font-size:var(--fs-1);color:var(--text-3)}
+#modal-body .ys-notes-txt{min-height:min(52vh,460px);box-sizing:border-box;padding:var(--sp-5);font-size:var(--fs-3);line-height:1.6;color:var(--text)}
 .ys-pick-mark{width:112px;height:110px;display:block;margin:0 auto var(--sp-6);fill:var(--mark);}
 /* padding ולא margin — margin נבלע במרווח של בחר ישיבה שמתחתיו */
 .ys-pick-h1{font-family:'Frank Ruhl Libre',serif;font-size:var(--fs-6);font-weight:900;color:var(--mark);
@@ -233,7 +231,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .ys-alt-ic{color:var(--brand-fill);display:flex;}
 .ys-alt-ic .ico{width:26px;height:26px;}
 .ys-pick-alt:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
-/* דשבורד אפליקציות — כפתור לכל הרוחב, מתחת לשלוש הטבלאות: דשבורד ולא מסמך */
+/* דשבורד אפליקציות וטיוטת עבודה — כפתורים לכל הרוחב, מתחת לשלוש הטבלאות: לא מסמך */
 .ys-pick-wide{width:100%;margin-top:var(--sp-5);display:flex;align-items:center;justify-content:center;gap:var(--sp-4);padding:var(--sp-5);
   font-family:'Heebo',sans-serif;font-size:var(--fs-3);font-weight:800;color:var(--mark);background:var(--card);border:2px solid var(--hdr-line);
   border-radius:var(--r-5);cursor:pointer;transition:background var(--dur-3),border-color var(--dur-3);}

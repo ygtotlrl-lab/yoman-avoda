@@ -30,7 +30,7 @@ import { clearAll, delEntry, dupEntry, editEntry, renderLog, saveDupEntry, saveE
          screenLogHTML } from './screens/log.js';
 import { GAUTH_ACTIONS, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
 import { USAGE_LS_KEYS, usageAct, usagePreload } from './screens/usage.js';
-import { DEV_NOTES_KEYS, devNotesInput, devNotesLoad, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll, yaMarkSVG } from './screens/pick.js';
+import { DEV_NOTES_KEYS, devNotesInput, devNotesLoad, devNotesOpen, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll, yaMarkSVG } from './screens/pick.js';
 import { addSub, addTask, editSubInline, editTaskInline, removeSub, removeTask,
          renderSettings, saveCatName, saveSettings, saveSubInline, saveTaskInline,
          screenSettingsHTML } from './screens/settings.js';
@@ -235,6 +235,7 @@ var DOM_ACTIONS = {
   'pick-yeshiva':   function (el) { selectYeshiva(el.getAttribute('data-yeshiva')); },
   'open-yeshiva-picker': function () { yaPickYeshiva(); },
   'usage':          function (el) { return usageAct(el); },
+  'dev-notes':      function () { devNotesOpen(); },
   'inf-open':       function (el) { return yaInfraOpen(el.getAttribute('data-doc')); },
   'inf-all':        function (el) { yaInfraToggleAll(el.getAttribute('data-open') === '1'); },
   'switch-yeshiva': function (el) { yaConfirmSwitch(el.getAttribute('data-yeshiva')); },
