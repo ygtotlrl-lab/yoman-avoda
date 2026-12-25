@@ -4,6 +4,7 @@ import { esc, openModal } from '../../core/ui.js';
 import { MSG_DEV_NOTES, MSG_INFRA_TABLE, MSG_REASONS_TABLE, MSG_USAGE, MSG_WRAP_TABLE, YESHIVOT } from '../constants.js';
 import { S } from '../state.js';
 import { icon } from '../icons.js';
+import { yaLogoSVG } from '../logos.js';
 import { stIcon } from '../../core/icons.js';
 import { richHTML } from '../../core/rich.js';
 import { lsGet, lsSet } from '../../core/storage.js';
@@ -23,7 +24,7 @@ function screenPickHTML() {
     ${yaMarkSVG('ys-pick-mark')}
     <h1 class="ys-pick-h1">יומן עבודה</h1>
     <div class="yeshiva-list ys-pick-btns">${YESHIVOT.map(function (y) {
-      return '<button class="yeshiva-tile" data-act="pick-yeshiva" data-yeshiva="' + y.id + '"><span class="yeshiva-pic"><img src="' + y.logo + '" alt=""></span><span class="yeshiva-nm">' + esc(y.name) + '</span></button>';
+      return '<button class="yeshiva-tile" data-act="pick-yeshiva" data-yeshiva="' + y.id + '"><span class="yeshiva-pic">' + yaLogoSVG(y.id) + '</span><span class="yeshiva-nm">' + esc(y.name) + '</span></button>';
     }).join('')}</div>
     <div class="ys-pick-wides">
       <button class="ys-pick-wide" data-act="usage" data-u="open"><span class="ys-alt-ic">${icon('chart')}</span>${esc(MSG_USAGE)}</button>

@@ -1,7 +1,7 @@
 // sw.js — service worker של האפליקציה
 importScripts('./app.config.js');
 // מכאן נגזרת גרסת האפליקציה שבבאנר.
-var CACHE_NAME = self.APP.id + '-v535';
+var CACHE_NAME = self.APP.id + '-v536';
 
 var CORE = [
   './',
@@ -31,6 +31,7 @@ var CORE = [
   './core/hebrew.js',
   './app/constants.js',
   './app/icons.js',
+  './app/logos.js',
   './app/state.js',
   './app/domain.js',
   './app/domain.report.js',
@@ -45,11 +46,7 @@ var CORE = [
   './icons/icon-192.e572c457.png',
   './icons/badge-96.af469be2.png',
   './icons/icon-512.4595273e.png',
-  './icons/icon-maskable-512.2f1f36af.png',
-  './icons/splash.05864629.png',
-  // לוגואי המוסדות מוטמנים מראש — בלעדיהם הכותרת נשארת בלי לוגו אופליין.
-  './logos/rishon.png',
-  './logos/ramataviv.png'
+  './icons/icon-maskable-512.2f1f36af.png'
 ];
 
 // גרסאות נעוצות במדויק ולא major צף — שחרור של הספק שובר את האפליקציה בלי שינוי כאן.

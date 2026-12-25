@@ -73,7 +73,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 /* הקו ויחי קוראים את --hdr-inset. */
 .hdr-logo-wrap{padding:0;margin:var(--sp-7) 0;display:flex;align-items:center;justify-content:center;}
 /* קטן — סימן ולא כותרת; הריבוע הלבן נשאר, ולוגו שקוף אינו נבלע ברקע. */
-.hdr-logo{width:52px;height:52px;object-fit:contain;border-radius:var(--r-3);background:var(--card);padding:var(--sp-1);}
+.hdr-logo{display:block;box-sizing:border-box;width:52px;height:52px;border-radius:var(--r-3);background:#fff;padding:var(--sp-1);}
 /* כפתור אמיתי ולא role=button — מסלול הפעלה אחד לעכבר ולמקלדת, בלי מאזין keydown שני. */
 .hdr-logo-btn{background:none;border:none;padding:0;cursor:pointer;display:block;line-height:0;}
 .hdr-logo-btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:var(--r-4);}
@@ -508,7 +508,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 @media (hover:hover){.yeshiva-tile:hover{border-color:var(--brand-ink)}}
 /* הסמלים בכחול שלהם — ולכן על לבן גם בערכה הכהה */
 .yeshiva-pic{display:flex;align-items:center;justify-content:center;width:62%;max-width:96px;aspect-ratio:1;background:#fff;border-radius:var(--r-4);overflow:hidden}
-.yeshiva-pic img{width:118%;max-width:none;flex:none}
+.yeshiva-pic .ya-logo{width:118%;max-width:none;flex:none}
 /* רוחב הסמל עצמו — כמו הסמלים שבקובצי המוסדות (שני שלישים מהקובץ, ב-118%) */
 .yeshiva-mark{width:79%;fill:#2A4E8C}
 .yeshiva-nm{font-size:var(--fs-2);font-weight:800;line-height:1.2;white-space:nowrap}

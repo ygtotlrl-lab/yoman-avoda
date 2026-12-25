@@ -5,6 +5,7 @@ import { errMsg } from '../core/util.js';
 import { MSG_IMG_FAIL, MSG_IMG_OFFLINE, MSG_IMG_PREP, MSG_RP_PARTS, MSG_NOTHING_TO_SHARE, MSG_NO_ROWS } from './constants.js';
 import { S } from './state.js';
 import { icon } from './icons.js';
+import { yaLogoSVG } from './logos.js';
 import { catCls, catLabelOf, getCurrentDateKey, liveOnly, showEl, yaDayName, yaGreg, yaHeb, yaSortEntries,
          yaYeshiva } from './domain.js';
 
@@ -162,8 +163,6 @@ function _buildReportDiv(cb, entries, date, part){
   var todayGreg=yaGreg(date);
   var dayLabel=yaDayName(date);
   var instTitle=instName();
-  var logoEl=document.getElementById('appLogo')||document.querySelector('.hdr-logo');
-  var logoUrl=logoEl?logoEl.src:'';
   var sortedPDF = yaSortEntries(entries);
   var byCAT={};sortedPDF.forEach(function(e){if(!byCAT[e.cat])byCAT[e.cat]={name:catLabelOf(e),list:[]};byCAT[e.cat].list.push(e);});
   var catIds=S.CATS.map(function(c){return c.id;}).filter(function(l){return !!byCAT[l];});
@@ -186,7 +185,7 @@ function _buildReportDiv(cb, entries, date, part){
       });
     });
   });
-  var logoHTML=logoUrl?'<img src="'+esc(logoUrl)+'" style="width:50px;height:50px;object-fit:contain;border-radius:4px;">':'';
+  var logoHTML=yaLogoSVG(S.YESHIVA).replace('<svg ','<svg width="50" height="50" style="flex:none;background:#fff;border-radius:4px" ');
   div.innerHTML='<div style="display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--text);padding-bottom:12px;margin-bottom:14px;">'+logoHTML
     +'<div style="flex:1;text-align:center;"><div style="font-size:10px;color:var(--text-3);letter-spacing:2px;">ב"ה | ימות המשיח</div>'
     +'<div style="font-size:26px;font-weight:900;color:var(--text);">יומן עבודה</div>'

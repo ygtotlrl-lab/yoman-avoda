@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="app/style.css">
 </head>
 <body>
+<!-- app-marks --><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="app-mark" viewBox="0 0 512 512"><rect width="512" height="512" rx="115.2" fill="#3A6BBE"/><rect x="196" y="136" width="196" height="48" rx="24" fill="#FFFFFF" opacity="0.62"/><rect x="124" y="208" width="268" height="48" rx="24" fill="#FFFFFF" opacity="0.76"/><rect x="152" y="280" width="240" height="48" rx="24" fill="#FFFFFF" opacity="0.9"/><rect x="238" y="352" width="154" height="48" rx="24" fill="#FFFFFF"/></symbol><symbol id="app-splash" viewBox="0 0 288 288"><g transform="translate(23.726 19.064) scale(0.46617899999999995)"><rect x="196" y="136" width="196" height="48" rx="24" fill="#3A6BBE" opacity="0.62"/><rect x="124" y="208" width="268" height="48" rx="24" fill="#3A6BBE" opacity="0.76"/><rect x="152" y="280" width="240" height="48" rx="24" fill="#3A6BBE" opacity="0.9"/><rect x="238" y="352" width="154" height="48" rx="24" fill="#3A6BBE"/></g></symbol></svg><!-- /app-marks -->
 <!-- הקליפה מתחילה חשופה — המסגרת נחשפת רק כשנבחרה ישיבה, ולא בטעינה ובמסך הבחירה. -->
 <div class="app is-bare">
 
@@ -29,7 +30,7 @@
     <div class="hdr-top">
       <div class="hdr-mid">
         <div class="hdr-bh">ב״ה | ימות המשיח</div>
-        <div class="hdr-logo-wrap"><button class="hdr-logo-btn" data-act="open-yeshiva-picker" aria-label="החלפת ישיבה" title="החלפת ישיבה"><img id="appLogo" class="hdr-logo" alt="" /></button></div>
+        <div class="hdr-logo-wrap"><button class="hdr-logo-btn" data-act="open-yeshiva-picker" aria-label="החלפת ישיבה" title="החלפת ישיבה"><span id="appLogo" class="hdr-logo"></span></button></div>
         <div class="hdr-title-wrap"><div class="hdr-h1">יומן עבודה</div></div>
         <div class="hdr-sub" id="hdrSub"></div>
       </div>
@@ -45,7 +46,7 @@
     <button class="tab-btn" data-act="show-tab" data-tab="archive">ארכיון</button>
   </div>
 
-  <main id="view" class="view"><div class="view-loading view-boot" role="status" aria-label="טוען"><img class="view-logo" src="icons/splash.05864629.png" alt=""></div></main>
+  <main id="view" class="view"><div class="view-loading view-boot" role="status" aria-label="טוען"><svg class="view-logo" aria-hidden="true"><use href="#app-splash"/></svg></div></main>
 
 </div>
 

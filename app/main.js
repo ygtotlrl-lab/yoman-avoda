@@ -14,6 +14,7 @@ import { CATS_RESET_KEY, MSG_ALREADY_AT, MSG_BOOT_FAIL, MSG_DAY_ARCHIVED,
          YESHIVOT } from './constants.js';
 import { S, shell } from './state.js';
 import { icon } from './icons.js';
+import { yaLogoSVG } from './logos.js';
 import { _yaMarkSynced, arcMove, getSB,
          gregDateStr, isLive, liveOnly, mergeCats, showEl, yaAdoptRows, yaCatsPut,
          yaEntryRows, yaLsBases, yaMirrorKeys, yaMirrorLoad, yaMirrorPrefix, yaMirrorRows,
@@ -468,7 +469,7 @@ function yaPickYeshiva() {
   var listHTML = '<div class="yeshiva-list">' + tile('', 'data-act="pick-home"', yaMarkSVG('yeshiva-mark'), MSG_SWITCH_HOME) + YESHIVOT.map(function (y) {
     var cur = idEq(y.id, S.YESHIVA);
     return tile(cur ? ' is-current' : '', 'data-act="switch-yeshiva" data-yeshiva="' + y.id + '"' + (cur ? ' aria-current="true"' : ''),
-      '<img src="' + y.logo + '" alt="">', y.name);
+      yaLogoSVG(y.id), y.name);
   }).join('') + '</div>';
   openModal(MSG_SWITCH_YESHIVA, listHTML, '');
 }
@@ -500,11 +501,7 @@ function selectYeshiva(y) {
   S.LS       = yaSuffix(y);
 
   var logoEl = document.getElementById('appLogo');
-  if (logoEl) {
-    var logo = ent.logo;
-    if (logo) { logoEl.src = logo; logoEl.alt = 'לוגו'; }
-    else { logoEl.removeAttribute('src'); logoEl.alt = ''; }
-  }
+  if (logoEl) logoEl.innerHTML = yaLogoSVG(y);
   var sub = document.getElementById('hdrSub');
   if (sub) sub.textContent = ent.full;
   // כפתור שיתוף זהה בשני המוסדות — היעד נבחר בגיליון השיתוף של המערכת.

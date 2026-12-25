@@ -14,10 +14,10 @@ appConfigure({ DATA_ERA: DATA_ERA });
 var YESHIVOT = [
   { id: 'rishon',    name: 'ראשון לציון',
     full: 'ישיבת תומכי תמימים ליובאוויטש ראשון לציון',
-    table: 'ya_settings_rishon',    logo: 'logos/rishon.png' },
+    table: 'ya_settings_rishon' },
   { id: 'ramataviv', name: 'רמת אביב',
     full: 'ישיבת תומכי תמימים ליובאוויטש רמת אביב',
-    table: 'ya_settings_ramataviv', logo: 'logos/ramataviv.png' },
+    table: 'ya_settings_ramataviv' },
 ];
 
 // ── שכבת Supabase ועוזרים משותפים ──
