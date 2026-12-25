@@ -256,11 +256,11 @@ async function devNotesLoad() {
   } catch (e) { console.warn('[dev-notes] טעינה', errMsg(e)); }
 }
 function devNotesOpen() {
-  openModal(MSG_DEV_NOTES, '<div class="ys-notes-bar">' +
+  openModal(MSG_DEV_NOTES, richHTML('ysNotes', lsGet(DEV_NOTES_LS) || '', { cls: 'ys-notes-txt', label: MSG_DEV_NOTES, bar: false, attrs: 'data-inp="ys-notes" data-chg="ys-notes"' }), '', icon('edit'));
+  // B ו-U ומצב השמירה — בשורת הכותרת עצמה, ליד ✕: אינה נגללת עם הטקסט; openModal הבא כותב את הכותרת מחדש
+  document.getElementById('modal-title').insertAdjacentHTML('beforeend', '<span class="ys-notes-bar"><span id="ysNotesSt" class="ys-notes-st"></span>' +
     '<button type="button" class="rich-cmd" data-rich-cmd="bold" data-rich-for="ysNotes" aria-label="הדגשה"><b>B</b></button>' +
-    '<button type="button" class="rich-cmd" data-rich-cmd="underline" data-rich-for="ysNotes" aria-label="קו תחתון"><u>U</u></button>' +
-    '<span id="ysNotesSt" class="ys-notes-st"></span></div>' +
-    richHTML('ysNotes', lsGet(DEV_NOTES_LS) || '', { cls: 'ys-notes-txt', label: MSG_DEV_NOTES, bar: false, attrs: 'data-inp="ys-notes" data-chg="ys-notes"' }), '', icon('edit'));
+    '<button type="button" class="rich-cmd" data-rich-cmd="underline" data-rich-for="ysNotes" aria-label="קו תחתון"><u>U</u></button></span>');
   devNotesLoad();
 }
 function devNotesInput() {
@@ -280,7 +280,7 @@ async function devNotesPush(v) {
     if (res.error) throw res.error;
     if ((lsGet(DEV_NOTES_LS) || '') === v) lsSet(DEV_NOTES_DIRTY, ''); // הוקלד עוד בזמן השליחה — נשאר ממתין
     _devSt('נשמר');
-  } catch (e) { console.warn('[dev-notes] שמירה', errMsg(e)); _devSt('נשמר במכשיר — יישלח כשתחזור הרשת'); }
+  } catch (e) { console.warn('[dev-notes] שמירה', errMsg(e)); _devSt('נשמר במכשיר'); }
 }
 
 export { DEV_NOTES_KEYS, devNotesInput, devNotesLoad, devNotesOpen, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll, yaMarkSVG };
