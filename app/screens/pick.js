@@ -71,7 +71,7 @@ function _infCells(line) {
 function _infMd(t) {
   return esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
                .replace(/`([^`]+)`/g, '<code>$1</code>')
-               .replace(/!\[\]\(([\w\/.-]+)\)/g, '<img class="inf-img" src="' + RAW_BASE + '$1" alt="" loading="lazy">')
+               .replace(/!\[\]\(([\w\/.-]+)\)/g, '<img class="inf-img" src="$1" alt="">')
                .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
 }
 

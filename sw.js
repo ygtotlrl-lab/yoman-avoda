@@ -1,7 +1,7 @@
 // sw.js — service worker של האפליקציה
 importScripts('./app.config.js');
 // מכאן נגזרת גרסת האפליקציה שבבאנר.
-var CACHE_NAME = self.APP.id + '-v524';
+var CACHE_NAME = self.APP.id + '-v525';
 
 var CORE = [
   './',
@@ -57,6 +57,24 @@ var CORE = [
 var CDN_ASSETS = [
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0/dist/umd/supabase.js',
   'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'
+];
+
+// תמונות המסכים — יורדות פעם אחת ועוברות מגרסה לגרסה; סמלי המעטפות נכתבים כאן מ-site-wrappers (tools/apps_doc.py).
+var ASSETS = [
+  './logos/wrappers/budget.png',
+  './logos/wrappers/clalit.png',
+  './logos/wrappers/complete.png',
+  './logos/wrappers/duet.png',
+  './logos/wrappers/firebase.png',
+  './logos/wrappers/gezalt.png',
+  './logos/wrappers/github.png',
+  './logos/wrappers/kupas.png',
+  './logos/wrappers/luach.png',
+  './logos/wrappers/maayan.png',
+  './logos/wrappers/mzt.png',
+  './logos/wrappers/nedavot.png',
+  './logos/wrappers/supabase.png',
+  './logos/wrappers/tchelet.png'
 ];
 
 importScripts('./core/sw.js');
