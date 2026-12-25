@@ -54,7 +54,7 @@ var MSG_TASK_EXISTS = 'המשימה כבר קיימת בקטגוריה';
 var MSG_INFRA_TABLE = 'טבלת התשתית';
 var MSG_WRAP_TABLE = 'תקן המעטפות';
 var MSG_REASONS_TABLE = 'טבלת ההנמקות';
-var MSG_USAGE = 'שימוש באפליקציות';
+var MSG_USAGE = 'דשבורד אפליקציות';
 var MSG_USAGE_PRIVATE = 'חסוי — לא להעברה';
 
 
