@@ -23,16 +23,18 @@ function screenPickHTML() {
     ${yaMarkSVG('ys-pick-mark')}
     <h1 class="ys-pick-h1">יומן עבודה</h1>
     <div class="ys-pick-lead">בחר ישיבה</div>
-    <div class="ys-pick-btns">${YESHIVOT.map(function (y) {
-      return '<button class="ys-pick-btn" data-act="pick-yeshiva" data-yeshiva="' + y.id + '">' + esc(y.name) + '</button>';
+    <div class="yeshiva-list ys-pick-btns">${YESHIVOT.map(function (y) {
+      return '<button class="yeshiva-tile" data-act="pick-yeshiva" data-yeshiva="' + y.id + '"><span class="yeshiva-pic"><img src="' + y.logo + '" alt=""></span><span class="yeshiva-nm">' + esc(y.name) + '</span></button>';
     }).join('')}</div>
+    <div class="ys-pick-wides">
+      <button class="ys-pick-wide" data-act="usage" data-u="open"><span class="ys-alt-ic">${icon('chart')}</span>${esc(MSG_USAGE)}</button>
+      <button class="ys-pick-wide" data-act="dev-notes"><span class="ys-alt-ic">${icon('edit')}</span>${esc(MSG_DEV_NOTES)}</button>
+    </div>
     <div class="ys-pick-aside">
       <button class="ys-pick-alt" data-act="inf-open" data-doc="table"><span class="ys-alt-ic">${icon('table')}</span>${esc(MSG_INFRA_TABLE)}</button>
       <button class="ys-pick-alt" data-act="inf-open" data-doc="reasons"><span class="ys-alt-ic">${icon('bulb')}</span>${esc(MSG_REASONS_TABLE)}</button>
       <button class="ys-pick-alt" data-act="inf-open" data-doc="wrappers"><span class="ys-alt-ic">${icon('wrap')}</span>${esc(MSG_WRAP_TABLE)}</button>
     </div>
-    <button class="ys-pick-wide" data-act="usage" data-u="open"><span class="ys-alt-ic">${icon('chart')}</span>${esc(MSG_USAGE)}</button>
-    <button class="ys-pick-wide" data-act="dev-notes"><span class="ys-alt-ic">${icon('edit')}</span>${esc(MSG_DEV_NOTES)}</button>
   </div>
 </div>
 `;
