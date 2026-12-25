@@ -22,7 +22,6 @@ function screenPickHTML() {
   <div class="ys-pick-card">
     ${yaMarkSVG('ys-pick-mark')}
     <h1 class="ys-pick-h1">יומן עבודה</h1>
-    <div class="ys-pick-lead">בחר ישיבה</div>
     <div class="yeshiva-list ys-pick-btns">${YESHIVOT.map(function (y) {
       return '<button class="yeshiva-tile" data-act="pick-yeshiva" data-yeshiva="' + y.id + '"><span class="yeshiva-pic"><img src="' + y.logo + '" alt=""></span><span class="yeshiva-nm">' + esc(y.name) + '</span></button>';
     }).join('')}</div>

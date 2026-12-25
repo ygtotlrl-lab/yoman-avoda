@@ -203,17 +203,15 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .ys-notes-st{font-family:Heebo,sans-serif;font-size:var(--fs-1);font-weight:400;color:var(--text-3);white-space:nowrap}
 #modal-body .ys-notes-txt{min-height:min(52vh,460px);box-sizing:border-box;padding:var(--sp-5);font-size:var(--fs-3);line-height:1.6;color:var(--text)}
 .ys-pick-mark{width:112px;height:110px;display:block;margin:0 auto var(--sp-6);fill:var(--mark);}
-/* padding ולא margin — margin נבלע במרווח של בחר ישיבה שמתחתיו */
 .ys-pick-h1{font-family:'Frank Ruhl Libre',serif;font-size:var(--fs-6);font-weight:900;color:var(--mark);
-  letter-spacing:var(--ls-2);line-height:var(--lh-1);margin:0;padding:var(--sp-6) 0 var(--sp-7);}
-.ys-pick-lead{font-size:var(--fs-3);font-weight:700;color:var(--text);margin:var(--sp-7) 0 var(--sp-5);}
+  letter-spacing:var(--ls-2);line-height:var(--lh-1);margin:0;padding:var(--sp-6) 0 calc(2 * var(--sp-7));}
 /* :hover רק במכשיר עם ריחוף — במגע הוא נשאר על הרכיב אחרי הלחיצה.
    וכלל ריחוף יושב ליד רכיבו — אחרי .active באותה סגוליות הוא היה גובר עליו. */
 @media (hover:hover){
   .ys-pick-alt:hover{transform:translateY(-2px);}
 }
 /* המרווח והקו מפרידים — כפתור צמוד היה נקרא כישיבה שלישית. */
-.ys-pick-wides{margin-top:var(--sp-7);padding-top:var(--sp-3);border-top:1px solid var(--hdr-line)}
+.ys-pick-wides{margin-top:calc(var(--sp-7) + var(--sp-5));padding-top:var(--sp-7);border-top:1px solid var(--hdr-line)}
 .ys-pick-aside{margin-top:var(--sp-6);
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-4);}
 /* כרטיסיית מסמך — דף עם פס עליון בכחול הסמל, אחד לכל האריחים; האייקון מעל השם; קטנה מכפתורי הישיבה, ולכן אינה נקראת כישיבה. */
