@@ -13,7 +13,7 @@ import { getSB } from '../domain.js';
 var US_APPS = { 'hanhala-ruchanit': 'הנהלה רוחנית', 'gius': 'גיוס', 'yoman-avoda': 'יומן עבודה', 'gius-rag': 'גיוס · רמת אביב ג׳', 'ha-kupa': 'הקופה', 'shiurim': 'שיעורים', 'schar-limud': 'שכר לימוד' };
 var US_PERS = [['today', 'היום'], ['24', '24 שעות'], ['7', '7 ימים'], ['30', '30 יום'], ['day', 'יום מסוים']];
 var US_METS = [['ppl', 'אנשים'], ['dev', 'מכשירים'], ['time', 'זמן מסך'], ['act', 'פעולות']];
-var US_POLL_MS = 30000, US_FULL_MS = 10 * 60000, US_TRY_MS = 25000, US_H = 150;
+var US_POLL_MS = 30000, US_FULL_MS = 10 * 60000, US_PRE_MS = 5 * 60000, US_TRY_MS = 25000, US_H = 150;
 // המטמון — 48 השעות האחרונות, למסך בלי רשת; המפתח במרשם המכשיר (LS_CFG.keys)
 var US_LS = 'ya_usage_last', USAGE_LS_KEYS = [US_LS];
 
@@ -150,16 +150,16 @@ function _restore() {
   } catch (e) { console.warn('[usage] מטמון', e); }
 }
 function _need() { var p = _prev(); return Math.min(_range()[0], p ? p[0] : Infinity, U.start ? Infinity : _nowH() - 47); }
-async function _load(manual) {
-  if (!U.open || U.busy) return;
-  var n = _nowH(), lo = _need(), fresh = U.rows && U.full && Date.now() - U.full < US_FULL_MS && U.lo <= lo && !U.missing.length;
+// pre — לפני שהמסך נפתח: כל 30 הימים, כך שכל תקופה מוצגת מיד
+async function _load(manual, pre) {
+  if (!(U.open || pre) || U.busy) return;
+  var n = _nowH(), lo = pre ? _dayBack(n, 29) : _need(), fresh = U.rows && U.full && Date.now() - U.full < US_FULL_MS && U.lo <= Math.max(lo, U.start) && !U.missing.length;
   var from = fresh && !manual ? Math.max(U.lo, n - 1) : Math.min(lo, U.lo || Infinity, n - 47);
   if (U.start) from = Math.max(from, U.start);
   var before = U.rows ? _calc(_range()).act : null;
   U.busy = true; _status();
   try {
     var j = await _fetch(from, n + 1);
-    if (!U.open) return;
     _put(j, j.from);
     if (!fresh || manual) { U.lo = j.from; U.full = Date.now(); }
     _save();
@@ -434,6 +434,14 @@ function _wire() {
   ['pointerup', 'pointercancel'].forEach(function (n) { tl.addEventListener(n, function (e) { _drag = null; if (e.pointerType !== 'mouse') _tip(0, false); }); });
   tl.addEventListener('pointerleave', function () { _tip(0, false); });
 }
+// בכל כניסה ליומן — בעלייה, ובחזרה לחזית אחרי חמש דקות: הנתונים מגיעים ברקע, והדשבורד נפתח מלא
+function usagePreload() {
+  if (!U.rows) _restore();
+  _load(false, true);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !U.open && Date.now() - U.at > US_PRE_MS) _load(false, true);
+  });
+}
 function _vis() { if (U.open && !document.hidden) _load(); }
 function _key(e) { if (e.key !== 'Escape' || !U.open) return; if (_el('us-ov').firstChild) _sheetOff(); else usageClose(); }
 function _pop() { if (U.open) _close(); }
@@ -442,7 +450,7 @@ function usageOpen() {
   if (U.open) return;
   var v = _node('div', 'usage'); v.id = 'usageView'; v.innerHTML = screenUsageHTML();
   document.body.appendChild(v); document.body.classList.add('locked');
-  U.open = true; U.err = ''; U.cnt = {}; U.sel = U.app = U.who = null; U.per = '24'; U.full = 0;
+  U.open = true; U.err = ''; U.cnt = {}; U.sel = U.app = U.who = null; U.per = '24';
   if (!U.rows) _restore();
   _wire(); _draw(); _load();
   _poll = setInterval(_vis, US_POLL_MS);
@@ -479,4 +487,4 @@ function usageAct(el) {
   if ((k === 'per' || k === 'day') && _need() < U.lo && U.lo > U.start) _load();
 }
 
-export { USAGE_LS_KEYS, usageAct };
+export { USAGE_LS_KEYS, usageAct, usagePreload };

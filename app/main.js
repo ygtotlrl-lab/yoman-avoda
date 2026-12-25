@@ -29,7 +29,7 @@ import { addEntry, autoSelectTodayChip, buildCatGrid, buildSubBtns, buildTaskBtn
 import { clearAll, delEntry, dupEntry, editEntry, renderLog, saveDupEntry, saveEntry,
          screenLogHTML } from './screens/log.js';
 import { GAUTH_ACTIONS, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
-import { USAGE_LS_KEYS, usageAct } from './screens/usage.js';
+import { USAGE_LS_KEYS, usageAct, usagePreload } from './screens/usage.js';
 import { DEV_NOTES_KEYS, devNotesInput, devNotesLoad, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll, yaMarkSVG } from './screens/pick.js';
 import { addSub, addTask, editSubInline, editTaskInline, removeSub, removeTask,
          renderSettings, saveCatName, saveSettings, saveSubInline, saveTaskInline,
@@ -530,6 +530,7 @@ function selectYeshiva(y) {
 window.bootOk();
 // הכניסה — מסך הכניסה מעל הכל, עד שנכנס משתמש מהרשימה; בלי APP.auth.required — מיד
 await gauthGate();
+usagePreload();
 devNotesLoad();
 
 // הגדרות ושורות יומן נבנים מחדש, ולכן הציור עובר ב-pullRender — שדה פתוח בהם היה נמחק.
