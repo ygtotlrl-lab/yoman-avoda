@@ -31,7 +31,7 @@ import { clearAll, delEntry, dupEntry, editEntry, renderLog, saveDupEntry, saveE
          screenLogHTML } from './screens/log.js';
 import { GAUTH_ACTIONS, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
 import { USAGE_LS_KEYS, usageAct, usagePreload } from './screens/usage.js';
-import { DEV_NOTES_KEYS, devNotesInput, devNotesLoad, devNotesOpen, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll, yaMarkSVG } from './screens/pick.js';
+import { DEV_NOTES_KEYS, INF_KEYS, devNotesInput, devNotesLoad, devNotesOpen, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll, yaMarkSVG } from './screens/pick.js';
 import { addSub, addTask, editSubInline, editTaskInline, removeSub, removeTask,
          renderSettings, saveCatName, saveSettings, saveSubInline, saveTaskInline,
          screenSettingsHTML } from './screens/settings.js';
@@ -85,7 +85,7 @@ var LS_CFG = {
   dismissKey: 'ya_sw_dismissed',
   // מפתח פר-מוסד מוצהר לכל המוסדות ולא לפעיל בלבד — המוסד שאינו פתוח הוא נתון שממתין, ולא שארית.
   keys: function () {
-    var out = [LS_CFG.logKey, LS_CFG.dismissKey, DEV_CFG.key, LOG_CFG.logQueueKey()].concat(eraKeys(), DEV_NOTES_KEYS, USAGE_LS_KEYS);
+    var out = [LS_CFG.logKey, LS_CFG.dismissKey, DEV_CFG.key, LOG_CFG.logQueueKey()].concat(eraKeys(), DEV_NOTES_KEYS, INF_KEYS, USAGE_LS_KEYS);
     YESHIVOT.forEach(function (y) {
       var sfx = yaSuffix(y.id);
       yaLsBases().forEach(function (b) { out.push(b + sfx); });

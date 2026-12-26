@@ -14,7 +14,7 @@ var US_APPS = { 'hanhala-ruchanit': 'הנהלה רוחנית', 'gius': 'גיוס
 var US_PERS = [['today', 'היום'], ['24', '24 שעות'], ['7', '7 ימים'], ['30', '30 יום'], ['day', 'יום מסוים']];
 var US_METS = [['ppl', 'אנשים'], ['dev', 'מכשירים'], ['time', 'זמן מסך'], ['act', 'פעולות']];
 var US_POLL_MS = 30000, US_FULL_MS = 10 * 60000, US_PRE_MS = 5 * 60000, US_TRY_MS = 25000, US_H = 150;
-// המטמון — 48 השעות האחרונות, למסך בלי רשת; המפתח במרשם המכשיר (LS_CFG.keys)
+// המטמון — כל 30 הימים, כך שהמסך נפתח מלא גם בלי רשת; המפתח במרשם המכשיר (LS_CFG.keys)
 var US_LS = 'ya_usage_last', USAGE_LS_KEYS = [US_LS];
 
 var U = { open: false, per: '24', day: null, m: 'act', app: null, who: null, sel: null, play: null, rows: null, lo: 0, names: {}, hw: {}, missing: [], at: 0, start: 0, full: 0, busy: false, err: '', cnt: {} };
@@ -157,7 +157,7 @@ function _put(j, from) {
   U.missing = j.missing; U.at = j.at; U.start = j.start; U.err = '';
 }
 function _save() {
-  var u = gauthUser(), lo = _nowH() - 47, keep = {};
+  var u = gauthUser(), lo = _dayBack(_nowH(), 29), keep = {};
   ['a', 'u', 'l'].forEach(function (k) { keep[k] = U.rows[k].filter(function (x) { return x[2] >= lo; }); });
   lsSet(US_LS, JSON.stringify({ w: u ? u.login : '', at: U.at, start: U.start, lo: Math.max(lo, U.lo), rows: keep, names: U.names, hw: U.hw }));
 }

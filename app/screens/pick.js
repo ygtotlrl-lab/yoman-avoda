@@ -1,6 +1,6 @@
 // app/screens/pick.js — בחירת הישיבה ומציג הטבלאות: טבלת התשתית ותקן מעטפות האתרים
-import { errMsg, netTimeout } from '../../core/util.js';
-import { esc, openModal } from '../../core/ui.js';
+import { MSG_PULL_STALE, errMsg, netTimeout } from '../../core/util.js';
+import { esc, openModal, toast } from '../../core/ui.js';
 import { MSG_DEV_NOTES, MSG_INFRA_TABLE, MSG_REASONS_TABLE, MSG_USAGE, MSG_WRAP_TABLE, YESHIVOT } from '../constants.js';
 import { S } from '../state.js';
 import { icon } from '../icons.js';
@@ -48,7 +48,7 @@ var GITHUB_REPO = "yoman-avoda";
 var RAW_BASE = "https://raw.githubusercontent.com/" + GITHUB_USER + "/" + GITHUB_REPO + "/main/";
 
 // ── מציג הטבלאות ──
-// הקובץ נמשך בזמן אמת ואינו מוטבע — עותק בקוד מתיישן; וכשל משיכה מוצג גלוי, שמסך ריק נקרא כאין נתונים.
+// הקובץ נמשך מהריפו ואינו מוטבע — עותק בקוד מתיישן; וכשל משיכה מוצג גלוי, שמסך ריק נקרא כאין נתונים.
 // שתי טבלאות באותו מבנה ובאותו מציג: התקן של שש האפליקציות, ותקן מעטפות האתרים — שהקוד שלו בריפו הפרטי site-wrappers.
 // plain — טבלה בלי עמודות אפליקציה: כל העמודות שאחרי המספר הן טקסט, וכותרותיהן מהקובץ (טבלת ההנמקות).
 var INF_DOCS = {
@@ -157,7 +157,7 @@ function _infParse(md, plain) {
 function _infHTML(d) {
   var h = '<div class="inf">';
   h += '<div class="inf-hd"><b>' + esc(INF_DOCS[S._infDoc].title) + '</b>' +
-       '<span>' + d.rows.length + ' שורות · נמשך מ-GitHub בזמן אמת</span></div>';
+       '<span>' + d.rows.length + ' שורות · מתעדכן מ-GitHub</span></div>';
 
   h += '<div class="inf-card">' +
        '<div class="inf-bar"><button data-act="inf-all" data-open="1">פתיחת הכל</button>' +
@@ -203,28 +203,35 @@ function _infHTML(d) {
   return h;
 }
 
+// הטבלאות — מיד מהעותק שבמכשיר, ואחריו מ-GitHub; המפתחות במרשם (INF_KEYS ⟵ LS_CFG.keys)
+function _infKey(doc) { return 'ya_doc_' + doc; }
+var INF_KEYS = Object.keys(INF_DOCS).map(_infKey);
 async function yaInfraOpen(doc) {
-  S._infDoc = INF_DOCS[doc] ? doc : 'table';
+  doc = INF_DOCS[doc] ? doc : 'table';
+  S._infDoc = doc;
   S._infOpen = false;
-  var title = INF_DOCS[S._infDoc].title;
+  var title = INF_DOCS[doc].title, had = lsGet(_infKey(doc)), md = null;
+  var show = function (t) { S._infData = _infParse(t, !!INF_DOCS[doc].plain); _infPaint(); };
   openModal(title,
     '<div class="inf"><div class="inf-hd"><b>' + esc(title) + '</b>' +
     '<span>מושך מ-GitHub…</span></div></div>', '');
-  var md = null;
+  if (had) show(had);
+  var here = function () { return S._infDoc === doc && document.querySelector('#modal-body .inf'); };
   try {
-    var res = await netTimeout(fetch(RAW_BASE + INF_DOCS[S._infDoc].file, { cache: 'no-store' }));
+    var res = await netTimeout(fetch(RAW_BASE + INF_DOCS[doc].file, { cache: 'no-store' }));
     if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : '—'));
     md = await res.text();
   } catch (e) {
-    var el = document.getElementById('modal-body');
-    if (el) el.innerHTML = '<div class="inf"><div class="inf-err">' +
-      stIcon('warn') + 'המשיכה מ-GitHub נכשלה — ' + esc(errMsg(e)) +
-      '<br>הטבלה נקראת בזמן אמת מהריפו, ואין עותק במכשיר.</div>' +
-      '<div class="inf-bar"><button data-act="inf-open" data-doc="' + S._infDoc + '">' + icon('retry') + 'נסה שוב</button></div></div>';
+    if (!here()) return;
+    if (had) { toast(MSG_PULL_STALE, null, 'off'); return; }
+    document.getElementById('modal-body').innerHTML = '<div class="inf"><div class="inf-err">' +
+      stIcon('warn') + 'המשיכה מ-GitHub נכשלה — ' + esc(errMsg(e)) + '</div>' +
+      '<div class="inf-bar"><button data-act="inf-open" data-doc="' + doc + '">' + icon('retry') + 'נסה שוב</button></div></div>';
     return;
   }
-  S._infData = _infParse(md, !!INF_DOCS[S._infDoc].plain);
-  _infPaint();
+  if (md === had) return;
+  lsSet(_infKey(doc), md);
+  if (here()) show(md);
 }
 
 function _infPaint() {
@@ -285,4 +292,4 @@ async function devNotesPush(v) {
   } catch (e) { console.warn('[dev-notes] שמירה', errMsg(e)); _devSt('נשמר במכשיר'); }
 }
 
-export { DEV_NOTES_KEYS, devNotesInput, devNotesLoad, devNotesOpen, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll, yaMarkSVG };
+export { DEV_NOTES_KEYS, INF_KEYS, devNotesInput, devNotesLoad, devNotesOpen, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll, yaMarkSVG };
