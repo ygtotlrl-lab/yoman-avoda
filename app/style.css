@@ -223,8 +223,9 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .ys-pick-wide .ys-alt-ic{width:calc(32*var(--u));height:calc(32*var(--u));border-radius:calc(11*var(--u));background:var(--brand-soft);align-items:center;justify-content:center;flex:none}
 .ys-pick-aside{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-5)}
 .ys-pick-alt{display:flex;flex-direction:column;align-items:center;gap:calc(6*var(--u));padding:calc(16*var(--u)) var(--sp-1) calc(10*var(--u));font-size:calc(11.5*var(--u));font-weight:600;line-height:1.25;position:relative;overflow:hidden}
-/* פס עליון בכחול הסמל — כמו לשונית של מסמך */
-.ys-pick-alt::before{content:"";position:absolute;inset:0 0 auto;height:calc(5*var(--u));background:var(--deep-1)}
+/* פס עליון בכחול הסמל — במוסדות ובטבלאות */
+.ys-pick-btns .yeshiva-tile{position:relative;overflow:hidden}
+:is(.ys-pick-btns .yeshiva-tile,.ys-pick-alt)::before{content:"";position:absolute;inset:0 0 auto;height:calc(5*var(--u));background:var(--deep-1)}
 .ys-alt-ic{color:var(--brand-ink);display:flex}
 .ys-alt-ic .ico{width:calc(20*var(--u));height:calc(20*var(--u))}
 :is(.ys-pick-wide,.ys-pick-alt):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -241,11 +242,10 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .usage button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .usage button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .usage [hidden]{display:none!important}
-/* הצבע של כל אפליקציה — הצבע שלה; בערכה הכהה בהיר ממנו */
-.usage [data-app]{--a:var(--a0)}
-/* צבע לכל אפליקציה — גוון הזהות שלה, בהיר ורווי, שייקרא על הרקע הכהה */
-.usage [data-app="hanhala-ruchanit"]{--a0:#6C93F5}.usage [data-app="gius"]{--a0:#35C6B8}.usage [data-app="yoman-avoda"]{--a0:#4DB5FF}
-.usage [data-app="gius-rag"]{--a0:#8E9BC4}.usage [data-app="ha-kupa"]{--a0:#B791F7}.usage [data-app="shiurim"]{--a0:#F0A368}.usage [data-app="schar-limud"]{--a0:#7CCB7F}
+/* הצבע של כל אפליקציה — צבע האייקון שלה, בדיוק (design/icon-master.svg; בהנהלה, בשכר לימוד ובגיוס רמת אביב ג׳, שהאייקון שלהן על לבן — צבע הזהות).
+   --a — השטחים: העיגולים והעמודות; --al — אותו גוון בהיר, לקווים, לטבעת ולכיתוב, שייקראו על הרקע הכהה */
+.usage [data-app="hanhala-ruchanit"]{--a:#1A3A6B;--al:#8FB0F0}.usage [data-app="gius"]{--a:#1E8188;--al:#5FD0D3}.usage [data-app="yoman-avoda"]{--a:#3A6BBE;--al:#86B4FF}
+.usage [data-app="gius-rag"]{--a:#0B55A6;--al:#55A8F5}.usage [data-app="ha-kupa"]{--a:#7C5CB0;--al:#BFA0F2}.usage [data-app="shiurim"]{--a:#7B2F3B;--al:#E88A9A}.usage [data-app="schar-limud"]{--a:#1F5242;--al:#6FCBA6}
 html:has(.usage){background:#050B16}
 .us-w{max-width:1080px;margin:0 auto;display:grid;gap:var(--sp-5);padding:calc(var(--sp-6) + env(safe-area-inset-top,0px)) var(--sp-6) calc(3*var(--sp-7) + env(safe-area-inset-bottom,0px))}
 .us-w>*,.us-body>*{min-width:0}
@@ -293,10 +293,11 @@ html:has(.usage){background:#050B16}
 .us-nw{display:flex;align-items:center;gap:var(--sp-4);white-space:nowrap;text-align:start}
 /* מחובר עכשיו — הטבעת מהבהבת סביב העיגול; ומי שלא — טבעת שקטה, בלי הבהוב */
 .us-nw:not(.is-live) .us-av i{animation:none;opacity:.45;border-width:1.5px}
-.us-nw.is-live .us-ago{color:var(--a);font-weight:700}
+.us-nw.is-live .us-ago{color:var(--al);font-weight:700}
 .us-nw b{display:block;line-height:1.2}.us-nw small{color:var(--text-2);font-size:var(--fs-1)}
 .us-av{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--brand-soft);color:var(--mark);font-weight:800;flex:none}
-.us-av i{position:absolute;inset:-4px;border-radius:50%;border:2.5px solid var(--a);animation:us-ring 2s infinite}
+.us-av i{position:absolute;inset:-4px;border-radius:50%;border:2.5px solid var(--al);animation:us-ring 2s infinite}
+.us-av[data-app]{background:var(--a);color:#fff}
 @keyframes us-ring{0%{opacity:1;transform:scale(.94)}100%{opacity:.25;transform:scale(1.07)}}
 /* ארבעת המספרים — כרטיסים שבוחרים את המדד; קו המגמה בתחתית */
 /* המדדים — צבע לכל מדד, כמו במסך מעקב */
@@ -321,12 +322,12 @@ html:has(.usage){background:#050B16}
 @keyframes us-breath{50%{filter:brightness(1.35);background:rgba(110,196,255,.08)}}
 .us-tl{height:128px;display:flex;align-items:flex-end;gap:3px;cursor:ew-resize;user-select:none;touch-action:pan-y}
 .us-tb{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;border-radius:var(--r-1);transition:opacity var(--dur-3)}
-.us-tb i{display:block;background:var(--a);transition:height .45s var(--us-ease)}
+.us-tb i{display:block;background:var(--a);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--al) 55%,transparent);transition:height .45s var(--us-ease)}
 .us-tb.is-off{opacity:.2}.us-tb.is-play{outline:2px solid var(--brand-fill);outline-offset:1px}
 .us-ghost{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .us-ghost path{fill:none;stroke:var(--text-3);stroke-width:1.5;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
 .us-tip{position:absolute;top:0;z-index:1;pointer-events:none;background:var(--text);color:var(--bg);border-radius:var(--r-3);padding:var(--sp-3) var(--sp-4);font-size:var(--fs-1);display:grid;gap:var(--sp-1);white-space:nowrap}
-.us-tip span{display:flex;align-items:center;gap:var(--sp-3)}.us-tip i{width:9px;height:9px;border-radius:50%;background:var(--a);outline:1px solid var(--bg)}
+.us-tip span{display:flex;align-items:center;gap:var(--sp-3)}.us-tip i{width:9px;height:9px;border-radius:50%;background:var(--a);outline:1px solid var(--al)}
 .us-ax{display:flex;gap:3px;margin-top:var(--sp-3);font-size:var(--fs-1);color:var(--text-2)}.us-ax span{flex:1;width:0;display:flex;justify-content:center;white-space:nowrap}
 .us-cmp{margin-top:var(--sp-4)}.us-cmp:empty{display:none}
 /* העמודות */
@@ -336,18 +337,18 @@ html:has(.usage){background:#050B16}
 .us-bar.is-dim{opacity:.25}
 .us-v{font-weight:800;font-size:var(--fs-3);font-variant-numeric:tabular-nums}
 .us-s{width:100%;max-width:64px;min-height:3px;margin-top:var(--sp-2);display:flex;flex-direction:column;border-radius:var(--r-3) var(--r-3) 3px 3px;overflow:hidden;transition:transform var(--dur-3)}
-.us-s i{display:block;background:linear-gradient(180deg,var(--a),color-mix(in srgb,var(--a) 72%,#0B182B));transition:height .55s var(--us-ease)}
-.us-bar.is-zero .us-s{background:color-mix(in srgb,var(--a) 45%,transparent)}
+.us-s i{display:block;background:var(--a);box-shadow:inset 0 0 0 1px var(--al);transition:height .55s var(--us-ease)}
+.us-bar.is-zero .us-s{background:color-mix(in srgb,var(--al) 40%,transparent)}
 @media (hover:hover){.us-bar:hover .us-s{transform:scaleX(1.06)}}
-.us-web{opacity:.6}.us-model{opacity:.28}
-.usage .us-gate{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--a) 45%,transparent) 0 3px,color-mix(in srgb,var(--a) 12%,transparent) 3px 8px)}
+.usage .us-web{background:color-mix(in srgb,var(--a) 60%,var(--al))}.usage .us-model{background:color-mix(in srgb,var(--a) 22%,transparent)}
+.usage .us-gate{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--al) 60%,transparent) 0 3px,transparent 3px 8px)}
 .us-n{margin-top:var(--sp-3);font-weight:700;line-height:1.2;min-height:2.4em}
 .us-m{color:var(--text-2);font-size:var(--fs-1);font-variant-numeric:tabular-nums}
 .us-grid{display:flex;flex-wrap:wrap;gap:var(--sp-5)}
 .us-pn{flex:1 1 auto;min-width:min(100%,230px);max-width:100%;padding:var(--sp-5) var(--sp-6)}
 .us-pn h3{display:flex;align-items:center;gap:var(--sp-4);font-size:var(--fs-3);font-weight:800;margin-bottom:var(--sp-3)}
-.us-pn h3::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--a);box-shadow:0 0 10px var(--a)}
-.us-lg{display:flex;flex-wrap:wrap;gap:var(--sp-3) var(--sp-6);color:var(--text-2);font-size:var(--fs-1);--a:var(--mark)}
+.us-pn h3::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--a);box-shadow:0 0 0 1.5px var(--al)}
+.us-lg{display:flex;flex-wrap:wrap;gap:var(--sp-3) var(--sp-6);color:var(--text-2);font-size:var(--fs-1);--a:#3A6BBE;--al:#86B4FF}
 .us-lg span{display:flex;align-items:center;gap:var(--sp-3)}.us-lg i{width:15px;height:15px;border-radius:var(--r-1);background:var(--a)}
 .us-heat{display:grid;grid-template-columns:auto repeat(24,minmax(0,1fr));gap:3px;align-items:center}
 .us-heat small{font-size:var(--fs-1);color:var(--text-2);text-align:center;width:0;justify-self:center;display:flex;justify-content:center;white-space:nowrap}
@@ -361,7 +362,7 @@ html:has(.usage){background:#050B16}
 .us-top{display:flex;align-items:center;gap:var(--sp-5);margin-bottom:var(--sp-6)}.us-top .us-av{width:54px;height:54px;font-size:var(--fs-4)}.us-top h2{font-size:var(--fs-5);line-height:1.2}
 .us-x{margin-inline-start:auto;width:38px;height:38px;display:grid;place-items:center}
 .us-rw{display:grid;grid-template-columns:118px 1fr auto;gap:var(--sp-4);align-items:center;margin:var(--sp-4) 0;font-variant-numeric:tabular-nums}
-.us-rw div{height:13px;border-radius:var(--r-3);background:var(--card-2);overflow:hidden}.us-rw i{display:block;height:100%;background:var(--a);border-radius:var(--r-3)}
+.us-rw div{height:13px;border-radius:var(--r-3);background:var(--card-2);overflow:hidden}.us-rw i{display:block;height:100%;background:var(--a);box-shadow:inset 0 0 0 1px var(--al);border-radius:var(--r-3)}
 .us-sheet h4{margin-top:var(--sp-6)}
 .us-hrs{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;margin-top:var(--sp-3)}
 .us-hrs-ax{display:flex;justify-content:space-between;color:var(--text-2);font-size:var(--fs-1);margin-bottom:var(--sp-6)}
@@ -530,10 +531,11 @@ html:has(.usage){background:#050B16}
 .subs-lbl{color:var(--text-3);font-size:var(--fs-1);margin:var(--sp-2) 0 var(--sp-1) 0}
 .task-add-row{margin-top:var(--sp-4)}
 .yeshiva-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-5)}
-/* במסך הראשי — שני המוסדות, הכרטיס כולו תכלת, והסמל ישר עליו: בכחול שלו, ובערכה הכהה בכחול הבהיר (--mark) */
+/* במסך הראשי — שני המוסדות, הסמל ישר על הכרטיס: בכחול שלו, ובערכה הכהה בכחול הבהיר (--mark) */
 .yeshiva-list.ys-pick-btns{grid-template-columns:repeat(2,minmax(0,1fr))}
-.ys-pick-btns .yeshiva-tile{aspect-ratio:auto;gap:calc(4*var(--u));padding:calc(10*var(--u)) var(--sp-4) calc(13*var(--u))}
-.ys-pick-card .ys-pick-btns .yeshiva-tile{background:var(--hdr-bg);border-color:var(--hdr-line)}
+.ys-pick-btns .yeshiva-tile{aspect-ratio:auto;gap:calc(4*var(--u));padding:calc(15*var(--u)) var(--sp-4) calc(13*var(--u))}
+/* קו ורווח מבדילים את המוסדות מכל השאר */
+.ys-pick-btns{padding-bottom:calc(20*var(--u));border-bottom:1.5px solid var(--hdr-line)}
 .ys-pick-btns .yeshiva-nm{font-size:calc(16.5*var(--u))}
 .ys-pick-btns .yeshiva-pic{width:calc(88*var(--u));height:calc(84*var(--u));max-width:none;background:none;border-radius:0;overflow:visible}
 .ys-pick-btns .yeshiva-pic .ya-logo{width:100%}
