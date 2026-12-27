@@ -309,7 +309,7 @@ function _active() {
   (U.rows ? _data().s : []).forEach(function (x) { if (_human(x[1]) && now - x[2] < US_ACT_MS && (!o[x[1]] || x[2] > o[x[1]].t)) o[x[1]] = { p: x[1], app: x[0], t: x[2] }; });
   return Object.keys(o).map(function (k) { var a = o[k], m = Math.max(1, Math.round((now - a.t) / 60000)); a.live = now - a.t < US_LIVE_MS; a.ago = a.live ? 'מחובר עכשיו' : m < 60 ? 'לפני ' + m + ' דק׳' : 'לפני ' + (m < 120 ? 'שעה' : 'שעתיים'); return a; }).sort(function (a, b) { return b.t - a.t; });
 }
-// הפעילים — משני צדי הגלובוס, לסירוגין מימין ומשמאל, ומחוברים אליו; מי שמעבר לשישה — ממשיכים בשורה מתחתיו, מעל ארבעת המספרים
+// הפעילים — משני צדי הגלובוס, לסירוגין מימין ומשמאל, ומחוברים אליו; מי שמעבר לשישה — ממשיכים בשורה מתחתיו
 function _nowDraw() {
   var a = _active().map(function (x) { return '<button class="us-nw' + (x.live ? ' is-live' : '') + '" data-app="' + x.app + '" data-act="usage" data-u="ppl:' + esc(x.p) + '">' + _avatar(x.p, x.app) + '<span><b>' + esc(_name(x.p)) + '</b><small>' + US_APPS[x.app] + '</small><small class="us-ago">' + x.ago + '</small></span></button>'; }), h = a.join('');
   if (_el('us-hero')._h === h) return;
@@ -491,10 +491,11 @@ function screenUsageHTML() {
   return '<div class="us-w"><div class="us-hd"><h1 lang="en" dir="ltr">' + esc(MSG_USAGE_TITLE) + '</h1>' +
     '<div class="us-live" id="us-live"><button id="us-snd" class="us-ref" data-act="usage" data-u="sound" aria-label="צליל רקע"></button><button id="us-dev" class="us-ref" data-act="usage" data-u="dev" aria-label="מכשירים במקום שמות"></button><span class="us-pulse"></span><div><b id="us-clk"></b><span id="us-upd" aria-live="polite"></span></div><button class="us-back" data-act="usage" data-u="close" aria-label="חזרה">' + icon('close') + '</button></div></div>' +
     '<div class="us-miss" id="us-miss" hidden></div>' +
-    '<div class="us-deck"><div class="us-hero" id="us-hero"><canvas class="us-globe" id="us-globe" aria-hidden="true"></canvas><div class="us-side" id="us-now-r"></div><div class="us-side" id="us-now-l"></div></div><div class="us-now" id="us-now"></div>' +
-    US_METS.map(function (m) { return '<button class="us-k k-' + m[0] + '" id="us-k-' + m[0] + '" data-act="usage" data-u="m:' + m[0] + '"><span>' + m[1] + '</span><b>–</b><small></small><span class="us-sp"></span></button>'; }).join('') +
-    '<div class="us-ctl"><div class="us-per" id="us-per">' + US_PERS.map(function (p) { return '<button data-act="usage" data-u="per:' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>' +
-    '<div class="us-day" id="us-day" hidden><button id="us-day-p" data-act="usage" data-u="day:-1" aria-label="היום הקודם">›</button><b id="us-day-l"></b><button id="us-day-n" data-act="usage" data-u="day:1" aria-label="היום הבא">‹</button></div></div></div>' +
+    '<div class="us-who"><div class="us-hero" id="us-hero"><canvas class="us-globe" id="us-globe" aria-hidden="true"></canvas><div class="us-side" id="us-now-r"></div><div class="us-side" id="us-now-l"></div></div><div class="us-now" id="us-now"></div></div>' +
+    '<div class="us-zh"><h2>סטטיסטיקה</h2></div>' +
+    '<div class="us-deck"><div class="us-ctl"><div class="us-per" id="us-per">' + US_PERS.map(function (p) { return '<button data-act="usage" data-u="per:' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="us-day" id="us-day" hidden><button id="us-day-p" data-act="usage" data-u="day:-1" aria-label="היום הקודם">›</button><b id="us-day-l"></b><button id="us-day-n" data-act="usage" data-u="day:1" aria-label="היום הבא">‹</button></div></div>' +
+    US_METS.map(function (m) { return '<button class="us-k k-' + m[0] + '" id="us-k-' + m[0] + '" data-act="usage" data-u="m:' + m[0] + '"><span>' + m[1] + '</span><b>–</b><small></small><span class="us-sp"></span></button>'; }).join('') + '</div>' +
     '<div id="us-skel">' + _SKEL + '</div><div id="us-body" class="us-body" hidden>' +
     '<div class="us-sum" id="us-sum"></div>' +
     '<section class="us-c"><div class="us-th"><h2 id="us-tl-h"></h2><div class="us-r">' + pill('clear', 'us-clr', 'ניקוי הסינון') + pill('play', 'us-play', '') + '</div></div>' +
