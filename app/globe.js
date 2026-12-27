@@ -96,6 +96,8 @@ function globe(cv, spot, links) {
       cx.globalAlpha = (1 - c) * 0.7 * p[2]; cx.beginPath(); cx.arc(p[0], p[1], G.r * 0.24 * c, 0, 7); cx.stroke();
       if (t - wave < 1.8) { c = Math.max(0, t - wave) / 1.8; cx.globalAlpha = 1 - c; cx.lineWidth = 2; cx.beginPath(); cx.arc(p[0], p[1], G.r * 0.7 * c, 0, 7); cx.stroke(); }
     }
+    // פעולה חדשה — גם טבעת זהב סביב הכדור, שנראית כשישראל בצד השני
+    if (t - wave < 1.8) { var q = Math.max(0, t - wave) / 1.8; cx.globalAlpha = (1 - q) * 0.9; cx.strokeStyle = 'rgb(' + GOLD + ')'; cx.lineWidth = 2.5 - q; cx.beginPath(); cx.arc(G.x, G.y, G.r * (1 + 0.16 * q), 0, 7); cx.stroke(); }
     // הקווים אל מי שפעיל עכשיו
     L.forEach(function (o, n) {
       var an = Math.atan2(o.y - G.y, o.x - G.x), ex = G.x + Math.cos(an) * G.r, ey = G.y + Math.sin(an) * G.r, mx = (o.x + ex) / 2, my = o.y;

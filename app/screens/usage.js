@@ -8,7 +8,7 @@ import { lsGet, lsSet } from '../../core/storage.js';
 import { gauthIsAdmin, gauthUser } from '../../core/gauth.js';
 import { MSG_USAGE_TITLE } from '../constants.js';
 import { globe } from '../globe.js';
-import { TUNES_N, soundEvent, soundOff, soundOn } from '../ambience.js';
+import { TUNES, soundOff, soundOn } from '../ambience.js';
 import { icon } from '../icons.js';
 import { getSB } from '../domain.js';
 
@@ -17,7 +17,7 @@ var US_PERS = [['today', 'היום'], ['24', '24 שעות'], ['7', '7 ימים']
 var US_METS = [['ppl', 'אנשים'], ['dev', 'מכשירים'], ['time', 'זמן מסך'], ['act', 'פעולות']];
 var US_POLL_MS = 30000, US_FULL_MS = 10 * 60000, US_PRE_MS = 5 * 60000, US_TRY_MS = 25000, US_H = 150;
 // המטמון — כל 30 הימים, כך שהמסך נפתח מלא גם בלי רשת; המפתח במרשם המכשיר (LS_CFG.keys)
-var US_LS = 'ya_usage_last', US_SND = 'ya_usage_sound', US_TUNE = 'ya_usage_tune', USAGE_LS_KEYS = [US_LS, US_SND, US_TUNE];
+var US_LS = 'ya_usage_last', US_SND = 'ya_usage_sound', US_TUNE = 'ya_usage_tune', US_DEV = 'ya_usage_dev', USAGE_LS_KEYS = [US_LS, US_SND, US_TUNE, US_DEV];
 // פעיל — נראה ב-3 השעות האחרונות; מחובר עכשיו — בשתי הדקות וחצי האחרונות (המדידה נשלחת פעם בדקה)
 var US_ACT_MS = 3 * 3600000, US_LIVE_MS = 150000;
 
@@ -71,9 +71,49 @@ function _win(bs) {
   return U.sel ? [bs[U.sel[0]].a, bs[U.sel[1]].b] : [bs[0].a, bs[bs.length - 1].b];
 }
 
+// ── תצוגת מכשירים — שמות המכשירים במקום האנשים, למסך שאחרים רואים ──
+// כל שורה עוברת מהאדם למכשיר שלו, וכל המסך מצויר מאותן שורות; המספרים אינם משתנים — האדם נשאר בסוף השורה (_o) לספירה בלבד.
+// מכשיר — כמו בספירה (_devs): מזהה אחד, או אותו דגם אצל אותו אדם. פעולה אינה נושאת מכשיר — היא של המכשיר שהיה פעיל אז אצל אותו אדם, באותה אפליקציה ובאותו סוג.
+var _devOn = false, _dv = null;
+function _o(x) { return x._o || x[1]; }
+function _data() {
+  if (!_devOn) return { a: U.rows.a, u: U.rows.u, l: U.rows.l, s: U.s };
+  if (_dv && _dv.rows === U.rows && _dv.of === U.s) return _dv;
+  var up = {}, use = {}, info = {}, V = _dv = { rows: U.rows, of: U.s, a: [], u: [], l: [], s: [], names: {}, pic: {} };
+  function top(k) { while (up[k] && up[k] !== k) k = up[k]; return k; }
+  function note(k, h, e) { (use[k] = use[k] || []).push([h, e]); }
+  function near(k, h) { var b = null; (use[k] || []).forEach(function (x) { if (!b || Math.abs(x[0] - h) < Math.abs(b[0] - h)) b = x; }); return b && b[1]; }
+  var seen = [];
+  ['u', 'l'].forEach(function (k) { U.rows[k].forEach(function (x) { if (_human(x[1])) seen.push([k, x, x[k === 'u' ? 6 : 4]]); }); });
+  function key(w, d) { var h = U.hw[d]; return h.indexOf('#') > 0 ? h : w + '|' + h; }
+  seen.forEach(function (q) { if (!U.hw[q[2]]) return; var a = top(key(q[1][1], q[2])), b = top('d:' + q[2]); up[a] = a; up[b] = a; });
+  function ent(w, d) { return d && U.hw[d] && up['d:' + d] ? 'e:' + top('d:' + d) : null; }
+  function put(k, x, e, kind) {
+    if (!e) { e = 'e:?' + x[1]; }
+    var y = x.slice(); y[1] = e; y._o = x[1]; V[k].push(y);
+    if (k !== 's') { var i = info[e] = info[e] || { from: x[2], kind: kind }; if (x[2] < i.from) i.from = x[2]; }
+    return e;
+  }
+  seen.forEach(function (q) { var x = q[1], e = ent(x[1], q[2]); if (e) { note(x[0] + '|' + x[1] + '|' + x[3], x[2], e); note(x[1] + '|' + x[3], x[2], e); note(x[1], x[2], e); } });
+  function guess(x) { return near(x[0] + '|' + x[1] + '|' + x[3], x[2]) || near(x[1] + '|' + x[3], x[2]) || near(x[1], x[2]); }
+  seen.forEach(function (q) { put(q[0], q[1], ent(q[1][1], q[2]) || guess(q[1]), q[1][3]); });
+  U.rows.a.forEach(function (x) { if (_human(x[1])) put('a', x, guess(x), x[3]); else V.a.push(x); });
+  ['u', 'l'].forEach(function (k) { U.rows[k].forEach(function (x) { if (!_human(x[1])) V[k].push(x); }); });
+  U.s.forEach(function (x) { if (_human(x[1])) put('s', x, ent(x[1], x[3]) || near(x[1], x[2] / 3600000)); });
+  // השם — הדגם; כמה מכשירים מאותו דגם — ממוספרים, הוותיק ראשון
+  var by = {};
+  Object.keys(info).sort(function (a, b) { return info[a].from - info[b].from || (a < b ? -1 : 1); }).forEach(function (e) {
+    var h = e.charAt(2) === '?' ? '' : e.indexOf('#') > 0 ? e.slice(2) : e.slice(e.lastIndexOf('|') + 1), t = h ? _hwName(h) : 'מכשיר', n = by[t] = (by[t] || 0) + 1;
+    V.names[e] = t + (n > 1 ? ' ' + n : '');
+    V.pic[e] = h.indexOf('#') > 0 || info[e].kind === 'pc' ? 'pc' : /^(SM-[XT]|iPad)/.test(h) ? 'tablet' : 'phone';
+  });
+  return V;
+}
+function _devSet(on) { _devOn = on; lsSet(US_DEV, on ? '1' : '0'); U.who = null; }
+
 // ── החישוב ──
 function _human(w) { return w !== 'model' && w !== 'gate'; }
-function _name(w) { return w === 'model' ? 'מודל' : w === 'gate' ? 'משתמשים חיצוניים' : U.names[w] || 'לא ידוע'; }
+function _name(w) { return _devOn && _dv && _dv.names[w] ? _dv.names[w] : _devOn && w !== 'model' && w !== 'gate' ? 'מכשיר' : w === 'model' ? 'מודל' : w === 'gate' ? 'משתמשים חיצוניים' : U.names[w] || 'לא ידוע'; }
 function _seg(k) { return k === 'app' || k === 'model' || k === 'gate' ? k : 'web'; }
 // כמה מכשירים — מזהה המכשיר נבדל בכל אפליקציה, והמכשיר עצמו (U.hw: דגם, או מחשב ומספרו) אחד לכולן.
 // אותו דגם אצל אותו אדם — מכשיר אחד, אלא אם באפליקציה אחת נראו שניים; מכשיר משותף לכמה אנשים — אחד.
@@ -106,23 +146,24 @@ function _hwName(h) { var i = h.indexOf('#'); return i > 0 ? 'מחשב ' + h.sli
 function _calc(r) {
   var A = {}, all = { act: 0, time: 0, ppl: {}, dev: 0 };
   if (!r || !U.rows) return { A: A, act: 0, time: 0, ppl: 0, dev: 0, devs: [] };
+  var V = _data();
   function cell(x) {
-    var a = A[x[0]] = A[x[0]] || { act: 0, time: 0, ppl: {}, dev: 0, sa: {}, st: {} };
-    var p = a.ppl[x[1]] = a.ppl[x[1]] || { act: 0, time: 0, sa: {}, st: {}, d: {}, dk: {}, ak: {} };
-    if (_human(x[1])) all.ppl[x[1]] = 1;
+    var a = A[x[0]] = A[x[0]] || { act: 0, time: 0, ppl: {}, pw: {}, dev: 0, sa: {}, st: {} };
+    var p = a.ppl[x[1]] = a.ppl[x[1]] || { act: 0, time: 0, sa: {}, st: {}, d: {}, w: {}, ak: {} };
+    if (_human(x[1])) all.ppl[_o(x)] = a.pw[_o(x)] = 1;
     return [a, p];
   }
-  function each(k, fn) { U.rows[k].forEach(function (x) { if (x[2] >= r[0] && x[2] <= r[1] && (!U.who || x[1] === U.who)) { var c = cell(x); fn(x, c[0], c[1]); } }); }
-  each('a', function (x, a, p) { var s = _seg(x[3]); a.act += x[4]; p.act += x[4]; all.act += x[4]; a.sa[s] = (a.sa[s] || 0) + x[4]; p.sa[s] = (p.sa[s] || 0) + x[4]; if (s === 'app' || s === 'web') p.ak[x[3]] = 1; });
-  each('u', function (x, a, p) { var s = _seg(x[3]); a.time += x[4]; p.time += x[4]; all.time += x[4]; a.st[s] = (a.st[s] || 0) + x[4]; p.st[s] = (p.st[s] || 0) + x[4]; p.d[x[6]] = x[3]; });
-  each('l', function (x, a, p) { if (!p.d[x[4]]) p.d[x[4]] = x[3]; });
+  function each(k, fn) { V[k].forEach(function (x) { if (x[2] >= r[0] && x[2] <= r[1] && (!U.who || x[1] === U.who)) { var c = cell(x); fn(x, c[0], c[1]); } }); }
+  each('a', function (x, a, p) { var s = _seg(x[3]); a.act += x[4]; p.act += x[4]; all.act += x[4]; a.sa[s] = (a.sa[s] || 0) + x[4]; p.sa[s] = (p.sa[s] || 0) + x[4]; if (s === 'app' || s === 'web') p.ak[x[3]] = _o(x); });
+  each('u', function (x, a, p) { var s = _seg(x[3]); a.time += x[4]; p.time += x[4]; all.time += x[4]; a.st[s] = (a.st[s] || 0) + x[4]; p.st[s] = (p.st[s] || 0) + x[4]; p.d[x[6]] = x[3]; p.w[x[6]] = _o(x); });
+  each('l', function (x, a, p) { if (!p.d[x[4]]) { p.d[x[4]] = x[3]; p.w[x[4]] = _o(x); } });
   // המכשירים — הרשומות של כל אדם בכל אפליקציה; סוג שנרשמו בו פעולות ואין לו מכשיר — מכשיר אחד. המודל — אחד לאפליקציה.
   var every = [];
   Object.keys(A).forEach(function (k) {
     var app = [];
     Object.keys(A[k].ppl).forEach(function (w) {
-      var p = A[k].ppl[w], kinds = {}, mine = Object.keys(p.d).map(function (d) { kinds[p.d[d]] = 1; return { a: k, w: w, q: p.d[d], d: d }; });
-      Object.keys(p.ak).forEach(function (q) { if (!kinds[q]) mine.push({ a: k, w: w, q: q, d: k + ':' + w + ':' + q }); });
+      var p = A[k].ppl[w], kinds = {}, mine = Object.keys(p.d).map(function (d) { kinds[p.d[d]] = 1; return { a: k, w: p.w[d], q: p.d[d], d: d }; });
+      Object.keys(p.ak).forEach(function (q) { if (!kinds[q]) mine.push({ a: k, w: p.ak[q], q: q, d: k + ':' + p.ak[q] + ':' + q }); });
       p.dev = w === 'model' ? 1 : _devs(mine).n;
       app = app.concat(mine);
     });
@@ -132,7 +173,7 @@ function _calc(r) {
   var dv = _devs(every);
   return { A: A, act: all.act, time: all.time, ppl: Object.keys(all.ppl).length, dev: dv.n, devs: dv.names };
 }
-function _appVal(a) { return U.m === 'ppl' ? Object.keys(a.ppl).filter(_human).length : a[U.m]; }
+function _appVal(a) { return U.m === 'ppl' ? Object.keys(a.pw).length : a[U.m]; }
 function _pplM() { return U.m === 'ppl' ? 'act' : U.m; }
 
 function _time(s) { var m = Math.round(s / 60); return m < 60 ? m + ' ד׳' : Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + ' ש׳'; }
@@ -201,10 +242,9 @@ async function _load(manual, pre) {
 }
 function _flash(n) {
   var k = _el('us-k-act'); if (!k) return;
-  var f = document.createElement('span'); f.className = 'us-flash'; f.textContent = '+' + _num(n);
+  var f = document.createElement('span'); f.className = 'us-flash'; f.textContent = '\u200e+' + _num(n);
   k.appendChild(f); setTimeout(function () { f.remove(); }, 1800);
   if (_globe) _globe.wave();
-  soundEvent();
 }
 
 // ── הציור — הרכיבים נשארים והגבהים משתנים, כך שכל מעבר מונפש ──
@@ -239,7 +279,7 @@ function _segs(e, o, max) {
   e.classList.toggle('is-zero', !any);
 }
 function _ini(n) { var w = n.replace(/^הרב /, '').replace(/[()]/g, '').split(' '); return w[0].charAt(0) + (w[1] ? w[1].charAt(0) : ''); }
-function _avatar(w, app) { return '<span class="us-av"' + (app ? ' data-app="' + app + '"' : '') + '>' + (app ? '<i></i>' : '') + esc(_ini(_name(w))) + '</span>'; }
+function _avatar(w, app) { return '<span class="us-av"' + (app ? ' data-app="' + app + '"' : '') + '>' + (app ? '<i></i>' : '') + (_devOn ? icon((_dv && _dv.pic[w]) || 'phone') : esc(_ini(_name(w)))) + '</span>'; }
 
 function _spark(vals) {
   var max = Math.max.apply(null, vals.concat(1)), n = vals.length;
@@ -261,7 +301,7 @@ function _prevLbl() { return U.per === 'today' ? 'מול אתמול עד השע�
 // מי שנראה ב-3 השעות האחרונות — לכל אדם הרגע האחרון והאפליקציה; המחוברים עכשיו ראשונים, ואחריהם מהאחרון
 function _active() {
   var o = {}, now = Date.now();
-  U.s.forEach(function (x) { if (_human(x[1]) && now - x[2] < US_ACT_MS && (!o[x[1]] || x[2] > o[x[1]].t)) o[x[1]] = { p: x[1], app: x[0], t: x[2] }; });
+  (U.rows ? _data().s : []).forEach(function (x) { if (_human(x[1]) && now - x[2] < US_ACT_MS && (!o[x[1]] || x[2] > o[x[1]].t)) o[x[1]] = { p: x[1], app: x[0], t: x[2] }; });
   return Object.keys(o).map(function (k) { var a = o[k], m = Math.max(1, Math.round((now - a.t) / 60000)); a.live = now - a.t < US_LIVE_MS; a.ago = a.live ? 'מחובר עכשיו' : m < 60 ? 'לפני ' + m + ' דק׳' : 'לפני ' + (m < 120 ? 'שעה' : 'שעתיים'); return a; }).sort(function (a, b) { return b.t - a.t; });
 }
 // הפעילים — משני צדי הגלובוס, לסירוגין מימין ומשמאל, ומחוברים אליו; מי שמעבר לשישה — ממשיכים בשורה מתחתיו, מעל ארבעת המספרים
@@ -285,8 +325,9 @@ function _links() {
 function _spot(w, h) { return { x: w / 2, y: h / 2, r: Math.min(w * 0.27, h * 0.42) }; }
 function _soundIs() { return lsGet(US_SND) === '1'; }
 // בכל הפעלה — המנגינה הבאה בתור
-function _soundPlay() { var n = +lsGet(US_TUNE, '0') || 0; lsSet(US_TUNE, String((n + 1) % TUNES_N)); soundOn(n); }
+function _soundPlay() { var n = +lsGet(US_TUNE, '0') || 0; lsSet(US_TUNE, String((n + 1) % TUNES.length)); soundOn(n); }
 function _soundBtn() { var b = _el('us-snd'), on = _soundIs(); b.innerHTML = icon(on ? 'sound' : 'mute'); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'השתקה' : 'צליל רקע'; }
+function _devBtn() { var b = _el('us-dev'); b.innerHTML = icon(_devOn ? 'phone' : 'people'); b.classList.toggle('is-on', _devOn); b.setAttribute('aria-pressed', String(_devOn)); b.title = _devOn ? 'הצגת שמות האנשים' : 'הצגת מכשירים במקום שמות'; _el('us-grid-h').textContent = _devOn ? 'כל מכשיר בכל אפליקציה' : 'כל אחד בכל אפליקציה'; }
 function _clock() { var e = _el('us-clk'); if (e) e.textContent = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jerusalem' }); }
 
 function _status() {
@@ -337,7 +378,7 @@ function _draw() {
 
   // ציר הזמן — והתקופה הקודמת כקו אפור
   var tk = U.m === 'time' ? 'u' : 'a', apps = Object.keys(US_APPS);
-  function perB(b, only) { var o = {}; U.rows[tk].forEach(function (x) { if (x[2] >= b[0] && x[2] <= b[1] && (!U.app || x[0] === U.app) && (!U.who || x[1] === U.who)) o[x[0]] = (o[x[0]] || 0) + x[4]; }); return only ? _sumO(o) : o; }
+  function perB(b, only) { var o = {}; _data()[tk].forEach(function (x) { if (x[2] >= b[0] && x[2] <= b[1] && (!U.app || x[0] === U.app) && (!U.who || x[1] === U.who)) o[x[0]] = (o[x[0]] || 0) + x[4]; }); return only ? _sumO(o) : o; }
   var tv = bs.map(function (q) { return perB([q.a, q.b]); }), gv = null;
   if (pr) { var pb = _buckets(pr); gv = bs.map(function (q, i) { return pb[i] ? perB([pb[i].a, pb[i].b], true) : 0; }); }
   var mx = Math.max.apply(null, tv.map(_sumO).concat(gv || [], 1));
@@ -359,7 +400,7 @@ function _draw() {
   _el('us-play').textContent = U.play != null ? '❚❚ עצירה' : '▶ הפעלה';
 
   // כל האפליקציות
-  var Z = { act: 0, time: 0, dev: 0, ppl: {}, sa: {}, st: {} }, on = apps.filter(function (a) { return F.A[a]; }).sort(function (a, b) { return _appVal(F.A[b]) - _appVal(F.A[a]); });
+  var Z = { act: 0, time: 0, dev: 0, ppl: {}, pw: {}, sa: {}, st: {} }, on = apps.filter(function (a) { return F.A[a]; }).sort(function (a, b) { return _appVal(F.A[b]) - _appVal(F.A[a]); });
   var am = Math.max.apply(null, on.map(function (a) { return _appVal(F.A[a]); }).concat(1));
   _el('us-app-h').textContent = US_METS.filter(function (m) { return m[0] === U.m; })[0][1] + (U.who ? ' · ' + _name(U.who) : '');
   _keyed(_el('us-apps'), on.map(function (a) { return { key: a, x: C.A[a] || Z }; }), function (it) {
@@ -397,7 +438,7 @@ function _summary(C, w) {
   if (!C.act && !C.time) return 'אין פעילות בתקופה הזו';
   var ppl = {}, hrs = {}, top = null, app = null, hr = null;
   Object.keys(C.A).forEach(function (a) { if (!app || C.A[a].act > C.A[app].act) app = a; Object.keys(C.A[a].ppl).forEach(function (p) { if (_human(p)) ppl[p] = (ppl[p] || 0) + C.A[a].ppl[p].act; }); });
-  U.rows.a.forEach(function (x) { if (x[2] >= w[0] && x[2] <= w[1] && (!U.who || x[1] === U.who)) { var k = _h(x[2]).h; hrs[k] = (hrs[k] || 0) + x[4]; } });
+  _data().a.forEach(function (x) { if (x[2] >= w[0] && x[2] <= w[1] && (!U.who || x[1] === U.who)) { var k = _h(x[2]).h; hrs[k] = (hrs[k] || 0) + x[4]; } });
   Object.keys(ppl).forEach(function (p) { if (ppl[p] && (!top || ppl[p] > ppl[top])) top = p; });
   Object.keys(hrs).forEach(function (h) { if (hr == null || hrs[h] > hrs[hr]) hr = h; });
   var o = [];
@@ -412,7 +453,7 @@ function _heat(bs) {
   var c = _el('us-heat-c'); c.hidden = !bs[0].d;
   if (!bs[0].d) return;
   var g = {}, mx = 1, k = U.m === 'time' ? 'u' : 'a';
-  U.rows[k].forEach(function (x) { if (x[2] < bs[0].a || (U.app && x[0] !== U.app) || (U.who && x[1] !== U.who)) return; var t = _h(x[2]), q = t.d + '/' + t.h; g[q] = (g[q] || 0) + x[4]; mx = Math.max(mx, g[q]); });
+  _data()[k].forEach(function (x) { if (x[2] < bs[0].a || (U.app && x[0] !== U.app) || (U.who && x[1] !== U.who)) return; var t = _h(x[2]), q = t.d + '/' + t.h; g[q] = (g[q] || 0) + x[4]; mx = Math.max(mx, g[q]); });
   var s = '<span></span>' + Array.from({ length: 24 }, function (_, h) { return '<small>' + (h % 6 ? '' : h) + '</small>'; }).join('');
   bs.slice().reverse().forEach(function (b) {
     s += '<em>' + b.l + '</em>';
@@ -426,11 +467,11 @@ function _person(p) {
   var r = _range(), F = _calc(r), hh = Array(24).fill(0), act = 0, time = 0, dev, devs, rows = [], was = U.who;
   U.who = p; devs = _calc(r); dev = devs.dev; devs = devs.devs; U.who = was;
   Object.keys(F.A).forEach(function (a) { var x = F.A[a].ppl[p]; if (x) { rows.push([a, x]); act += x.act; time += x.time; } });
-  ['a', 'u'].forEach(function (k) { U.rows[k].forEach(function (x) { if (x[1] === p && x[2] >= r[0] && x[2] <= r[1]) hh[_h(x[2]).h] += k === 'a' ? x[4] : x[4] / 60; }); });
+  ['a', 'u'].forEach(function (k) { _data()[k].forEach(function (x) { if (x[1] === p && x[2] >= r[0] && x[2] <= r[1]) hh[_h(x[2]).h] += k === 'a' ? x[4] : x[4] / 60; }); });
   rows.sort(function (a, b) { return b[1].act - a[1].act || b[1].time - a[1].time; });
   var mx = Math.max.apply(null, rows.map(function (x) { return x[1].act; }).concat(1)), hm = Math.max.apply(null, hh.concat(1));
   _el('us-ov').innerHTML = '<div class="us-veil" data-act="usage" data-u="veil"><div class="us-sheet" data-act="usage" data-u="none" role="dialog" aria-modal="true" aria-label="' + esc(_name(p)) + '">' +
-    '<div class="us-top">' + _avatar(p) + '<div><h2>' + esc(_name(p)) + '</h2><div class="us-sub">' + _num(act) + ' פעולות' + (time ? ' · ' + _time(time) : '') + (dev ? ' · ' + dev + (dev === 1 ? ' מכשיר' : ' מכשירים') : '') + '</div>' + (devs.length ? '<div class="us-sub">' + devs.map(function (t) { return '<bdi>' + esc(t) + '</bdi>'; }).join(' · ') + '</div>' : '') + '</div>' +
+    '<div class="us-top">' + _avatar(p) + '<div><h2>' + esc(_name(p)) + '</h2><div class="us-sub">' + _num(act) + ' פעולות' + (time ? ' · ' + _time(time) : '') + (dev && !_devOn ? ' · ' + dev + (dev === 1 ? ' מכשיר' : ' מכשירים') : '') + '</div>' + (devs.length && !_devOn ? '<div class="us-sub">' + devs.map(function (t) { return '<bdi>' + esc(t) + '</bdi>'; }).join(' · ') + '</div>' : '') + '</div>' +
     '<button class="us-x" data-act="usage" data-u="sheet-x" aria-label="סגירה">' + icon('close') + '</button></div>' +
     rows.map(function (x) { return '<div class="us-rw" data-app="' + x[0] + '"><b>' + US_APPS[x[0]] + '</b><div><i style="width:' + x[1].act / mx * 100 + '%"></i></div><span>' + _num(x[1].act) + ' · ' + (x[1].time ? _time(x[1].time) : '−') + '</span></div>'; }).join('') +
     '<h4>באילו שעות</h4><div class="us-hrs">' + hh.map(function (v, i) { return '<i title="' + _hLbl(i) + '"' + (v ? ' style="--v:' + (0.15 + 0.85 * Math.sqrt(v / hm)).toFixed(2) + '"' : '') + '></i>'; }).join('') + '</div>' +
@@ -444,18 +485,18 @@ var _SKEL = '<div class="us-sk h1"></div><div class="us-sk c"></div><div class="
 function screenUsageHTML() {
   function pill(u, id, t) { return '<button class="us-pill" id="' + id + '" data-act="usage" data-u="' + u + '">' + t + '</button>'; }
   return '<div class="us-w"><div class="us-hd"><button class="us-back" data-act="usage" data-u="close" aria-label="חזרה">' + icon('close') + '</button><h1 lang="en" dir="ltr">' + esc(MSG_USAGE_TITLE) + '</h1>' +
-    '<div class="us-live" id="us-live"><button id="us-snd" class="us-ref" data-act="usage" data-u="sound" aria-label="צליל רקע"></button><span class="us-pulse"></span><div><b id="us-clk"></b><span id="us-upd" aria-live="polite"></span></div><button id="us-ref" class="us-ref" data-act="usage" data-u="refresh" aria-label="רענון">' + icon('refresh') + '</button></div></div>' +
-    '<div class="us-per" id="us-per">' + US_PERS.map(function (p) { return '<button data-act="usage" data-u="per:' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>' +
-    '<div class="us-day" id="us-day" hidden><button id="us-day-p" data-act="usage" data-u="day:-1" aria-label="היום הקודם">›</button><b id="us-day-l"></b><button id="us-day-n" data-act="usage" data-u="day:1" aria-label="היום הבא">‹</button></div>' +
+    '<div class="us-live" id="us-live"><button id="us-snd" class="us-ref" data-act="usage" data-u="sound" aria-label="צליל רקע"></button><button id="us-dev" class="us-ref" data-act="usage" data-u="dev" aria-label="מכשירים במקום שמות"></button><span class="us-pulse"></span><div><b id="us-clk"></b><span id="us-upd" aria-live="polite"></span></div><button id="us-ref" class="us-ref" data-act="usage" data-u="refresh" aria-label="רענון">' + icon('refresh') + '</button></div></div>' +
     '<div class="us-miss" id="us-miss" hidden></div>' +
     '<div class="us-deck"><div class="us-hero" id="us-hero"><canvas class="us-globe" id="us-globe" aria-hidden="true"></canvas><div class="us-side" id="us-now-r"></div><div class="us-side" id="us-now-l"></div></div><div class="us-now" id="us-now"></div>' +
+    '<div class="us-ctl"><div class="us-per" id="us-per">' + US_PERS.map(function (p) { return '<button data-act="usage" data-u="per:' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="us-day" id="us-day" hidden><button id="us-day-p" data-act="usage" data-u="day:-1" aria-label="היום הקודם">›</button><b id="us-day-l"></b><button id="us-day-n" data-act="usage" data-u="day:1" aria-label="היום הבא">‹</button></div></div>' +
     US_METS.map(function (m) { return '<button class="us-k k-' + m[0] + '" id="us-k-' + m[0] + '" data-act="usage" data-u="m:' + m[0] + '"><span>' + m[1] + '</span><b>–</b><small></small><span class="us-sp"></span></button>'; }).join('') + '</div>' +
     '<div id="us-skel">' + _SKEL + '</div><div id="us-body" class="us-body" hidden>' +
     '<div class="us-sum" id="us-sum"></div>' +
     '<section class="us-c"><div class="us-th"><h2 id="us-tl-h"></h2><div class="us-r">' + pill('clear', 'us-clr', 'ניקוי הסינון') + pill('play', 'us-play', '') + '</div></div>' +
     '<div class="us-tlw"><div class="us-tl" id="us-tl"></div><svg class="us-ghost" id="us-ghost" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div class="us-tip" id="us-tip" hidden></div></div><div class="us-ax" id="us-ax"></div><div class="us-sub us-cmp" id="us-cmp"></div></section>' +
     '<section class="us-c"><div class="us-th"><h2>כל האפליקציות</h2><span class="us-sub" id="us-app-h"></span></div><div class="us-ch" id="us-apps"></div></section>' +
-    '<div class="us-th us-th2"><h2>כל אחד בכל אפליקציה</h2><span class="us-sub">כל העמודות באותו קנה מידה</span></div><div class="us-grid" id="us-grid"></div>' +
+    '<div class="us-th us-th2"><h2 id="us-grid-h"></h2><span class="us-sub">כל העמודות באותו קנה מידה</span></div><div class="us-grid" id="us-grid"></div>' +
     '<div class="us-lg"><span><i class="us-inst"></i>אפליקציה מותקנת</span><span><i class="us-web"></i>דפדפן</span><span><i class="us-model"></i>מודל</span><span><i class="us-gate"></i>משתמשים חיצוניים</span></div>' +
     '<section class="us-c" id="us-heat-c" hidden><div class="us-th"><h2>מתי עובדים</h2><span class="us-sub">יום מול שעה</span></div><div class="us-heat" id="us-heat"></div></section>' +
     '</div></div><div id="us-ov"></div>';
@@ -515,6 +556,7 @@ function usageOpen() {
   // המסך כהה תמיד — גם הפס של הטלפון, ובסגירה חוזר לצבעו
   var th = document.querySelector('meta[name=theme-color]'); if (th) { _theme = th.content; th.content = US_BG; }
   _globe = globe(_el('us-globe'), _spot, _links);
+  _devOn = lsGet(US_DEV) === '1'; _devBtn();
   _soundBtn(); if (_soundIs()) _soundPlay();
   _clock(); _clkT = setInterval(_clock, 1000);
   _wire(); _draw(); _load();
@@ -542,8 +584,9 @@ function usageAct(el) {
   if (k === 'close') return usageClose();
   if (k === 'refresh') return _load(true);
   if (k === 'sound') { lsSet(US_SND, _soundIs() ? '0' : '1'); _soundBtn(); return _soundIs() ? _soundPlay() : soundOff(); }
+  if (k === 'dev') { _devSet(!_devOn); _devBtn(); _sheetOff(); }
   if (k === 'sheet-x' || k === 'veil') return _sheetOff();
-    if (k === 'ppl') return _person(v);
+  if (k === 'ppl') return _person(v);
   if (k === 'none') return; // לחיצה בתוך הכרטיס, ועמודה שאינה אדם
   if (k === 'play') return _play();
   if (k === 'm') U.m = v;

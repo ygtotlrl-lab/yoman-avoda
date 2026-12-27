@@ -281,6 +281,8 @@ html:has(.usage){background:#050B16}
 .us-r{margin-inline-start:auto;display:flex;gap:var(--sp-3)}
 .usage .us-pill{display:inline-flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-5);border-radius:var(--r-7);background:var(--brand-soft);color:var(--brand-ink);font-weight:700}
 .usage .us-ref.is-on{color:var(--accent)}
+/* בורר התקופה — מתחת לגלובוס ולאנשים: הם תמיד של עכשיו, והתקופה — של כל מה שמתחתיו */
+.us-ctl{grid-column:1/-1;padding-block:var(--sp-4);display:grid;gap:var(--sp-4);justify-items:center;min-width:0}.us-ctl>*{max-width:100%}.us-av .ico{width:22px;height:22px}
 .us-now{grid-column:1/-1;padding-top:var(--sp-4);display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:var(--sp-5) var(--sp-4);padding-bottom:var(--sp-4)}.us-now:empty{display:none}.us-now .us-nw{width:22%;min-width:72px;max-width:120px}
 /* הגלובוס ולצדיו מי שפעיל עכשיו, והמדדים — מתחתיו בטלפון, ומשני צדיו במסך רחב */
 .us-deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4)}
@@ -368,12 +370,13 @@ html:has(.usage){background:#050B16}
 .us-sk{border-radius:var(--r-5);background:linear-gradient(100deg,var(--card) 35%,var(--card-2) 50%,var(--card) 65%) 0 0/300% 100%;animation:us-sk 1.4s infinite linear}
 #us-skel{display:grid;gap:var(--sp-5)}.us-sk.h1{height:28px}.us-sk.c{height:210px}
 @keyframes us-sk{from{background-position:100% 0}to{background-position:0 0}}
-@media (min-width:900px){.us-deck{grid-template-columns:1fr minmax(0,560px) 1fr;grid-template-rows:1fr 1fr;grid-auto-flow:column}.us-hero{grid-column:2;grid-row:1/3;height:360px}.us-now{grid-column:2;grid-row:3}.k-ppl,.k-dev{grid-column:1}.k-time,.k-act{grid-column:3}
+@media (min-width:900px){.us-deck{grid-template-columns:1fr minmax(0,560px) 1fr;grid-template-rows:1fr 1fr;grid-auto-flow:column}.us-hero{grid-column:2;grid-row:1/3;height:360px}.us-now{grid-column:2;grid-row:3}.us-ctl{grid-row:4}.k-ppl,.k-dev{grid-column:1}.k-time,.k-act{grid-column:3}
   .usage .us-k{display:grid;grid-template-columns:auto 1fr;align-content:start;align-items:baseline;padding-top:var(--sp-6)}.us-k>span:first-child{grid-column:1/-1}.us-k>span:first-child{font-size:var(--fs-3)}.us-k b{font-size:2.3rem}.us-sp{height:44%}}
 @media (prefers-reduced-motion:reduce){.usage *,.usage *::after{animation:none!important}.us-sp::after{display:none}}
-@media (max-width:400px){.usage .us-hd h1{font-size:var(--fs-5)}.usage .us-live b{font-size:var(--fs-3)}.usage .us-live .us-pulse{margin-inline:0}}
-@media (max-width:345px){.usage #us-upd,.usage .us-pulse{display:none}.usage .us-hd h1{font-size:var(--fs-4)}}
 @media (max-width:640px){.us-hd,.us-live{gap:var(--sp-3)}.us-back,.us-ref{width:36px;height:36px}.us-live b{font-size:var(--fs-4)}.us-pulse{margin-inline:var(--sp-2)}.us-c{padding:var(--sp-5)}.us-heat{gap:2px}}
+@media (max-width:480px){.usage .us-hd,.usage .us-live{gap:var(--sp-1)}.usage .us-hd h1{font-size:var(--fs-5);margin-inline-start:var(--sp-3)}.usage .us-live b{font-size:var(--fs-3)}.usage .us-pulse{margin-inline:var(--sp-1)}}
+@media (max-width:380px){.usage .us-pulse{display:none}.usage .us-ref,.usage .us-back{width:32px;height:32px}}
+@media (max-width:345px){.usage #us-upd{display:none}.usage .us-ref,.usage .us-back{width:27px;height:27px}.usage .us-hd h1{font-size:var(--fs-4)}}
 @media (prefers-reduced-motion:reduce){.usage *{animation:none!important;transition:none!important}}
 
 /* ── הזנה ── */
