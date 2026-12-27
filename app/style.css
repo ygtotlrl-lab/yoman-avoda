@@ -526,12 +526,13 @@ html:has(.usage){background:#050B16}
 .subs-lbl{color:var(--text-3);font-size:var(--fs-1);margin:var(--sp-2) 0 var(--sp-1) 0}
 .task-add-row{margin-top:var(--sp-4)}
 .yeshiva-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-5)}
-/* במסך הראשי — שני המוסדות, והסמל בעיגול תכלת */
+/* במסך הראשי — שני המוסדות, והסמל ישר על הכרטיס, בלי רקע משלו: בכחול שלו, ובערכה הכהה בכחול הבהיר (--mark) */
 .yeshiva-list.ys-pick-btns{grid-template-columns:repeat(2,minmax(0,1fr))}
-.ys-pick-btns .yeshiva-tile{aspect-ratio:auto;gap:calc(7*var(--u));padding:calc(14*var(--u)) var(--sp-4) calc(12*var(--u))}
+.ys-pick-btns .yeshiva-tile{aspect-ratio:auto;gap:calc(11*var(--u));padding:calc(17*var(--u)) var(--sp-4) calc(13*var(--u))}
 .ys-pick-btns .yeshiva-nm{font-size:calc(16.5*var(--u))}
-.ys-pick-btns .yeshiva-pic{width:calc(96*var(--u));max-width:none;border-radius:50%;background:#EAF1FB}
-.ys-pick-btns .yeshiva-pic .ya-logo{width:92%}
+.ys-pick-btns .yeshiva-pic{width:calc(88*var(--u));height:calc(88*var(--u));max-width:none;background:none;border-radius:0;overflow:visible}
+.ys-pick-btns .yeshiva-pic .ya-logo{width:150%}
+.ys-pick-btns .ya-logo path{fill:var(--mark)}
 .yeshiva-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-4);aspect-ratio:1;min-width:0;padding:var(--sp-4);
   background:var(--card);border:2px solid var(--hdr-line);border-radius:var(--r-5);color:var(--mark);font-family:'Heebo',sans-serif;cursor:pointer;
   transition:background var(--dur-3),border-color var(--dur-3)}
