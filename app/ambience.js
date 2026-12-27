@@ -1,5 +1,5 @@
-// app/ambience.js — צליל הרקע של הדשבורד: פס קול של מהדורת חדשות, נוצר בקוד (Web Audio), בלי קובץ ובלי רשת
-// שלוש מנגינות מקוריות (TUNES) בסולם מז׳ורי בהיר, ובכל כניסה הבאה בתור: תבנית צלילים קצרים שרצה, אקורדים חמים, בס ותוף רכים; שמונה תיבות מלאות ושמונה קלות לסירוגין; פעולה חדשה — שני צלילי פעמון עולים.
+// app/ambience.js — צליל הרקע של הדשבורד: שש מנגינות של מהדורת חדשות, ובכל כניסה הבאה בתור — שלוש שנוצרות בקוד (Web Audio), ושלושה קבצים (FILES, מ-Pixabay — רישיון לשימוש חופשי) שמתנגנים בלופ
+// שלוש שבקוד (TUNES) בסולם מז׳ורי בהיר: תבנית צלילים קצרים שרצה, אקורדים חמים, בס ותוף רכים; שמונה תיבות מלאות ושמונה קלות לסירוגין; פעולה חדשה — שני צלילי פעמון עולים.
 var STEP_S = 4;
 // מנגינה: bpm · chords — לכל שתי תיבות הבס ושלושת צלילי האקורד · run — התבנית שרצה (0 — צליל האקורד הנמוך, 1–3 — אוקטבה מעליו, null — שקט) · acc — הצלילים המודגשים · bass · kick · hat — הצעדים בתיבה (16) · lead — [צעד, תדר] בכל אחד מארבעת האקורדים · voice — הכלי של המנגינה
 var TUNES = [
@@ -61,10 +61,22 @@ function ambience(cx, tune) {
 // הנגן שבמסך: פועל ונעצר, ושותק כשהמסך ברקע
 var _cx = null, _am = null, _tm = null;
 function _vis() { if (_cx) { if (document.hidden) _cx.suspend(); else _cx.resume(); } }
+var FILES = ['news1.mp3', 'news2.mp3', 'news3.mp3'], TUNES_N = TUNES.length + FILES.length;
+// מנגינה מקובץ — אותו ממשק; בלי צליל לפעולה חדשה, שלא יצרום על המנגינה. קובץ שלא נטען — המנגינה הראשונה שבקוד
+function _file(cx, name) {
+  var out = _gain(cx, 1, cx.destination), alt = null;
+  fetch(new URL(name, import.meta.url)).then(function (r) { if (!r.ok) throw new Error(name); return r.arrayBuffer(); }).then(function (b) { return cx.decodeAudioData(b); }).then(function (b) {
+    var s = cx.createBufferSource(); s.buffer = b; s.loop = true; s.connect(out); s.start();
+  }).catch(function () { if (cx.state !== 'closed') alt = ambience(cx, 0); });
+  return {
+    plan: function (to) { if (alt) alt.plan(to); }, event: function () { if (alt) alt.event(); },
+    fade: function () { if (alt) alt.fade(); out.gain.setValueAtTime(1, cx.currentTime); out.gain.linearRampToValueAtTime(0, cx.currentTime + 0.6); }
+  };
+}
 function soundOn(tune) {
   if (_cx || !(window.AudioContext || window.webkitAudioContext)) return;
   _cx = new (window.AudioContext || window.webkitAudioContext)();
-  _am = ambience(_cx, tune);
+  _am = tune < TUNES.length ? ambience(_cx, tune) : _file(_cx, FILES[tune - TUNES.length]);
   function step() { if (_cx && _cx.state === 'running') _am.plan(_cx.currentTime + STEP_S * 2); }
   _cx.resume().then(step); _tm = setInterval(step, STEP_S * 500);
   document.addEventListener('visibilitychange', _vis);
@@ -77,4 +89,4 @@ function soundOff() {
 }
 function soundEvent() { if (_am && _cx.state === 'running') _am.event(); }
 
-export { ambience, soundEvent, soundOff, soundOn };
+export { TUNES_N, ambience, soundEvent, soundOff, soundOn };

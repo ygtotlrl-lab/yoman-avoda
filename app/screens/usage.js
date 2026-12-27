@@ -6,9 +6,9 @@ import { esc } from '../../core/ui.js';
 import { stIcon } from '../../core/icons.js';
 import { lsGet, lsSet } from '../../core/storage.js';
 import { gauthIsAdmin, gauthUser } from '../../core/gauth.js';
-import { MSG_USAGE } from '../constants.js';
+import { MSG_USAGE_TITLE } from '../constants.js';
 import { globe } from '../globe.js';
-import { soundEvent, soundOff, soundOn } from '../ambience.js';
+import { TUNES_N, soundEvent, soundOff, soundOn } from '../ambience.js';
 import { icon } from '../icons.js';
 import { getSB } from '../domain.js';
 
@@ -264,17 +264,15 @@ function _active() {
   U.s.forEach(function (x) { if (_human(x[1]) && now - x[2] < US_ACT_MS && (!o[x[1]] || x[2] > o[x[1]].t)) o[x[1]] = { p: x[1], app: x[0], t: x[2] }; });
   return Object.keys(o).map(function (k) { var a = o[k], m = Math.max(1, Math.round((now - a.t) / 60000)); a.live = now - a.t < US_LIVE_MS; a.ago = a.live ? 'מחובר עכשיו' : m < 60 ? 'לפני ' + m + ' דק׳' : 'לפני ' + (m < 120 ? 'שעה' : 'שעתיים'); return a; }).sort(function (a, b) { return b.t - a.t; });
 }
-// הפעילים — משני צדי הגלובוס, לסירוגין מימין ומשמאל, ומחוברים אליו; מי שמעבר לשישה — בשורה מתחתיו
+// הפעילים — משני צדי הגלובוס, לסירוגין מימין ומשמאל, ומחוברים אליו; מי שמעבר לשישה — ממשיכים בשורה מתחתיו, מעל ארבעת המספרים
 function _nowDraw() {
-  var ps = _active(), live = ps.filter(function (x) { return x.live; }).length;
-  var a = ps.map(function (x) { return '<button class="us-nw' + (x.live ? ' is-live' : '') + '" data-app="' + x.app + '" data-act="usage" data-u="ppl:' + esc(x.p) + '">' + _avatar(x.p, x.app) + '<span><b>' + esc(_name(x.p)) + '</b><small>' + US_APPS[x.app] + '</small><small class="us-ago">' + x.ago + '</small></span></button>'; }), h = a.join('');
+  var a = _active().map(function (x) { return '<button class="us-nw' + (x.live ? ' is-live' : '') + '" data-app="' + x.app + '" data-act="usage" data-u="ppl:' + esc(x.p) + '">' + _avatar(x.p, x.app) + '<span><b>' + esc(_name(x.p)) + '</b><small>' + US_APPS[x.app] + '</small><small class="us-ago">' + x.ago + '</small></span></button>'; }), h = a.join('');
   if (_el('us-hero')._h === h) return;
   _el('us-hero')._h = h;
   var top = a.slice(0, US_SIDE * 2);
   _el('us-now-r').innerHTML = top.filter(function (x, i) { return !(i % 2); }).join('');
   _el('us-now-l').innerHTML = top.filter(function (x, i) { return i % 2; }).join('');
   _el('us-now').innerHTML = a.slice(US_SIDE * 2).join('');
-  _el('us-now-t').textContent = a.length ? (live ? (live === 1 ? 'אחד מחובר עכשיו' : live + ' מחוברים עכשיו') + ' · ' : '') + (a.length === 1 ? 'אחד פעיל' : a.length + ' פעילים') + ' ב-3 השעות האחרונות' : 'אין פעילים ב-3 השעות האחרונות';
   if (_globe) _globe.links();
 }
 function _links() {
@@ -287,7 +285,7 @@ function _links() {
 function _spot(w, h) { return { x: w / 2, y: h / 2, r: Math.min(w * 0.27, h * 0.42) }; }
 function _soundIs() { return lsGet(US_SND) === '1'; }
 // בכל הפעלה — המנגינה הבאה בתור
-function _soundPlay() { var n = +lsGet(US_TUNE, '0') || 0; lsSet(US_TUNE, String((n + 1) % 3)); soundOn(n); }
+function _soundPlay() { var n = +lsGet(US_TUNE, '0') || 0; lsSet(US_TUNE, String((n + 1) % TUNES_N)); soundOn(n); }
 function _soundBtn() { var b = _el('us-snd'), on = _soundIs(); b.innerHTML = icon(on ? 'sound' : 'mute'); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'השתקה' : 'צליל רקע'; }
 function _clock() { var e = _el('us-clk'); if (e) e.textContent = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jerusalem' }); }
 
@@ -445,14 +443,14 @@ function _sheetOff() { var o = _el('us-ov'); if (o) o.innerHTML = ''; }
 var _SKEL = '<div class="us-sk h1"></div><div class="us-sk c"></div><div class="us-sk c"></div>';
 function screenUsageHTML() {
   function pill(u, id, t) { return '<button class="us-pill" id="' + id + '" data-act="usage" data-u="' + u + '">' + t + '</button>'; }
-  return '<div class="us-w"><div class="us-hd"><button class="us-back" data-act="usage" data-u="close" aria-label="חזרה">' + icon('close') + '</button><h1>' + esc(MSG_USAGE) + '</h1>' +
+  return '<div class="us-w"><div class="us-hd"><button class="us-back" data-act="usage" data-u="close" aria-label="חזרה">' + icon('close') + '</button><h1 lang="en" dir="ltr">' + esc(MSG_USAGE_TITLE) + '</h1>' +
     '<div class="us-live" id="us-live"><button id="us-snd" class="us-ref" data-act="usage" data-u="sound" aria-label="צליל רקע"></button><span class="us-pulse"></span><div><b id="us-clk"></b><span id="us-upd" aria-live="polite"></span></div><button id="us-ref" class="us-ref" data-act="usage" data-u="refresh" aria-label="רענון">' + icon('refresh') + '</button></div></div>' +
     '<div class="us-per" id="us-per">' + US_PERS.map(function (p) { return '<button data-act="usage" data-u="per:' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>' +
     '<div class="us-day" id="us-day" hidden><button id="us-day-p" data-act="usage" data-u="day:-1" aria-label="היום הקודם">›</button><b id="us-day-l"></b><button id="us-day-n" data-act="usage" data-u="day:1" aria-label="היום הבא">‹</button></div>' +
     '<div class="us-miss" id="us-miss" hidden></div>' +
-    '<div class="us-deck"><div class="us-hero" id="us-hero"><canvas class="us-globe" id="us-globe" aria-hidden="true"></canvas><div class="us-side" id="us-now-r"></div><div class="us-side" id="us-now-l"></div><div class="us-now-t" id="us-now-t"></div></div>' +
+    '<div class="us-deck"><div class="us-hero" id="us-hero"><canvas class="us-globe" id="us-globe" aria-hidden="true"></canvas><div class="us-side" id="us-now-r"></div><div class="us-side" id="us-now-l"></div></div><div class="us-now" id="us-now"></div>' +
     US_METS.map(function (m) { return '<button class="us-k k-' + m[0] + '" id="us-k-' + m[0] + '" data-act="usage" data-u="m:' + m[0] + '"><span>' + m[1] + '</span><b>–</b><small></small><span class="us-sp"></span></button>'; }).join('') + '</div>' +
-    '<div class="us-now" id="us-now"></div><div id="us-skel">' + _SKEL + '</div><div id="us-body" class="us-body" hidden>' +
+    '<div id="us-skel">' + _SKEL + '</div><div id="us-body" class="us-body" hidden>' +
     '<div class="us-sum" id="us-sum"></div>' +
     '<section class="us-c"><div class="us-th"><h2 id="us-tl-h"></h2><div class="us-r">' + pill('clear', 'us-clr', 'ניקוי הסינון') + pill('play', 'us-play', '') + '</div></div>' +
     '<div class="us-tlw"><div class="us-tl" id="us-tl"></div><svg class="us-ghost" id="us-ghost" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div class="us-tip" id="us-tip" hidden></div></div><div class="us-ax" id="us-ax"></div><div class="us-sub us-cmp" id="us-cmp"></div></section>' +

@@ -42,6 +42,7 @@ var CORE = [
   './app/screens/usage.js',
   './app/globe.js',
   './app/ambience.js',
+  './app/news1.mp3', './app/news2.mp3', './app/news3.mp3',
   './app/screens/settings.js',
   './app/main.js',
   './manifest.json',
