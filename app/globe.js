@@ -1,5 +1,5 @@
 // app/globe.js — הגלובוס החי שבדשבורד: כדור הארץ מרושת שמסתובב בנחת על צירו, ואורות שנעים על קווי הרשת
-// מי שפעיל עכשיו מחובר אליו בקו, ולאורכו נע אור בצבע האפליקציה שבה הוא עובד; פעולה חדשה — גל מישראל.
+// מי שפעיל ב-3 השעות האחרונות מחובר אליו בקו בצבע האפליקציה שלו, ואצל מי שמחובר עכשיו נע לאורכו אור; פעולה חדשה — גל מישראל.
 // ציור ב-canvas, עד 30 פריימים בשנייה, ורק כשהוא נראה; מי שביקש להפחית תנועה — תמונה אחת, בלי תנועה.
 // היבשות — נקודות על רשת של 3 מעלות (81 עד -57, ובכל קו רוחב 120·cos נקודות), ביט לנקודה; נגזר מ-Natural Earth 110m, נחלת הכלל.
 var LAND = 'B4IAvIAAC8CZAHzgB+g+ucDD//f/Tsd///P/iYD////G/xAAZ///0AP8YAQ///8QAP/eAA////xAAH//AB/////AAAP/9AB/////gAAB//wADu9///gAAAf/wABywv//8AAAAf/gAAwH7//5AAAAB/+AAAMB///8IAAAAP/AAAPwP///xAAAAAP7AAAP//v//8AAAAAA8IAAD//+///wAAAAAA4AAAD//3w//4AAAAAAHIAAAf///B54AAAAAAAHiAAA//++Dh4QAAAAAAA4AAA///sAweAAAAAAAACAAAH//+AECwAAAAAAAAH8AAP//+AAEEAAAAAAAAD+AAPf/8AAAAAAAAAAAAH/AAAP/4AAQwAAAAAAAAP/AAAP/gAANwAAAAAAAAP/8AAP/AAAE0cQAAAAAAP/+AAH+AAAAAOAAAAAAAf/8AAP+AAAAAKAAAAAAA//gAA/4AAAAAAAAAAAAD/4AAP+QAAAPIAAAAAAAf+AAH+YAAAP4AQAAAAA/4AAP4gAAD/wQAAAAAH+AAB/MAAA/+AAAAAAD+AAA+AAAB/+AAAAAAP4AADwAAAP/gAAAAAH4AABgAAAMfAAAAAAeAAAAAAAADgQAAAAYAAAAAAAAACAAAAMAAAAAAAAIEAAAAwAAAAAAAAEAAABgAAAAAAAAAAAAgAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAA';
@@ -33,7 +33,7 @@ function _glow(rgb) {
   return (_glows[rgb] = c);
 }
 
-// cv — ה-canvas; spot() — מקום הכדור בתוכו: {x, y, r}; links() — הקווים: [{x, y, side, rgb}] במידות ה-canvas
+// cv — ה-canvas; spot() — מקום הכדור בתוכו: {x, y, r}; links() — הקווים: [{x, y, rgb, live}] במידות ה-canvas
 function globe(cv, spot, links) {
   var cx = cv.getContext('2d'), land = _landPts(), grid = _gridLines(), home = _vec(HOME[0], HOME[1]);
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, seen = true, raf = 0, last = 0, t0 = performance.now(), rot = -HOME[1] * RAD - 0.35, lights = [], next = 0, wave = -9, L = [], G = { x: 0, y: 0, r: 0 }, W = 0, H = 0, back = null;
@@ -99,12 +99,14 @@ function globe(cv, spot, links) {
     // הקווים אל מי שפעיל עכשיו
     L.forEach(function (o, n) {
       var an = Math.atan2(o.y - G.y, o.x - G.x), ex = G.x + Math.cos(an) * G.r, ey = G.y + Math.sin(an) * G.r, mx = (o.x + ex) / 2, my = o.y;
-      cx.globalAlpha = 0.5; cx.strokeStyle = o.rgb; cx.lineWidth = 1.1; cx.beginPath(); cx.moveTo(o.x, o.y); cx.quadraticCurveTo(mx, my, ex, ey); cx.stroke();
-      for (var j = 0; j < 2; j++) {
-        var u = still ? 0.5 : (t / 2.6 + n * 0.37 + j * 0.5) % 1, w = 1 - u;
-        dot(CYAN, w * w * o.x + 2 * w * u * mx + u * u * ex, w * w * o.y + 2 * w * u * my + u * u * ey, 5, Math.sin(u * Math.PI));
+      cx.globalAlpha = o.live ? 0.9 : 0.28; cx.strokeStyle = o.rgb; cx.lineWidth = o.live ? 1.6 : 1; cx.beginPath(); cx.moveTo(o.x, o.y); cx.quadraticCurveTo(mx, my, ex, ey); cx.stroke();
+      // האור נע רק אצל מי שמחובר עכשיו
+      if (!o.live) return;
+      for (var j = 0; j < 3; j++) {
+        var u = still ? 0.5 : (t / 2.6 + n * 0.37 + j / 3) % 1, w = 1 - u;
+        dot(CYAN, w * w * o.x + 2 * w * u * mx + u * u * ex, w * w * o.y + 2 * w * u * my + u * u * ey, 7, Math.sin(u * Math.PI));
       }
-      dot(CYAN, ex, ey, 5, 0.9);
+      dot(CYAN, ex, ey, 8, 1);
     });
     cx.globalAlpha = 1;
   }

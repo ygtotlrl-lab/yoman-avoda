@@ -5,9 +5,10 @@ import { errMsg, fnUrl } from '../../core/util.js';
 import { esc } from '../../core/ui.js';
 import { stIcon } from '../../core/icons.js';
 import { lsGet, lsSet } from '../../core/storage.js';
-import { gauthUser } from '../../core/gauth.js';
+import { gauthIsAdmin, gauthUser } from '../../core/gauth.js';
 import { MSG_USAGE } from '../constants.js';
 import { globe } from '../globe.js';
+import { soundEvent, soundOff, soundOn } from '../ambience.js';
 import { icon } from '../icons.js';
 import { getSB } from '../domain.js';
 
@@ -16,9 +17,11 @@ var US_PERS = [['today', 'היום'], ['24', '24 שעות'], ['7', '7 ימים']
 var US_METS = [['ppl', 'אנשים'], ['dev', 'מכשירים'], ['time', 'זמן מסך'], ['act', 'פעולות']];
 var US_POLL_MS = 30000, US_FULL_MS = 10 * 60000, US_PRE_MS = 5 * 60000, US_TRY_MS = 25000, US_H = 150;
 // המטמון — כל 30 הימים, כך שהמסך נפתח מלא גם בלי רשת; המפתח במרשם המכשיר (LS_CFG.keys)
-var US_LS = 'ya_usage_last', USAGE_LS_KEYS = [US_LS];
+var US_LS = 'ya_usage_last', US_SND = 'ya_usage_sound', USAGE_LS_KEYS = [US_LS, US_SND];
+// פעיל — נראה ב-3 השעות האחרונות; מחובר עכשיו — בשתי הדקות וחצי האחרונות (המדידה נשלחת פעם בדקה)
+var US_ACT_MS = 3 * 3600000, US_LIVE_MS = 150000;
 
-var U = { open: false, per: '24', day: null, m: 'act', app: null, who: null, sel: null, play: null, rows: null, lo: 0, names: {}, hw: {}, missing: [], at: 0, start: 0, full: 0, busy: false, err: '', cnt: {} };
+var U = { open: false, per: '24', day: null, m: 'act', app: null, who: null, sel: null, play: null, rows: null, lo: 0, names: {}, hw: {}, s: [], missing: [], at: 0, start: 0, full: 0, busy: false, err: '', cnt: {} };
 var _poll = null, _playT = null, _drag = null, _globe = null, _clkT = null, _theme = '';
 var US_BG = '#050B16', US_SIDE = 3; // הרקע של המסך, וכמה אנשים בכל צד של הגלובוס
 function _el(id) { return document.getElementById(id); }
@@ -155,19 +158,20 @@ function _put(j, from) {
   var old = U.rows || { a: [], u: [], l: [] }, res = {};
   ['a', 'u', 'l'].forEach(function (k) { res[k] = old[k].filter(function (x) { return x[2] < from || miss[x[0]]; }).concat(j[k]); });
   U.rows = res;
+  U.s = (U.s || []).filter(function (x) { return miss[x[0]]; }).concat(j.s || []);
   Object.assign(U.names, j.names); Object.assign(U.hw, j.hw || {});
   U.missing = j.missing; U.at = j.at; U.start = j.start; U.err = '';
 }
 function _save() {
   var u = gauthUser(), lo = _dayBack(_nowH(), 29), keep = {};
   ['a', 'u', 'l'].forEach(function (k) { keep[k] = U.rows[k].filter(function (x) { return x[2] >= lo; }); });
-  lsSet(US_LS, JSON.stringify({ w: u ? u.login : '', at: U.at, start: U.start, lo: Math.max(lo, U.lo), rows: keep, names: U.names, hw: U.hw }));
+  lsSet(US_LS, JSON.stringify({ w: u ? u.login : '', at: U.at, start: U.start, lo: Math.max(lo, U.lo), rows: keep, names: U.names, hw: U.hw, s: U.s }));
 }
 function _restore() {
   try {
     var v = JSON.parse(lsGet(US_LS) || 'null'), u = gauthUser();
     if (!v || !u || v.w !== u.login || !v.rows) return;
-    U.rows = v.rows; U.names = v.names || {}; U.hw = v.hw || {}; U.at = v.at; U.start = v.start; U.lo = v.lo;
+    U.rows = v.rows; U.names = v.names || {}; U.hw = v.hw || {}; U.s = v.s || []; U.at = v.at; U.start = v.start; U.lo = v.lo;
   } catch (e) { console.warn('[usage] מטמון', e); }
 }
 function _need() { var p = _prev(); return Math.min(_range()[0], p ? p[0] : Infinity, U.start ? Infinity : _nowH() - 47); }
@@ -200,6 +204,7 @@ function _flash(n) {
   var f = document.createElement('span'); f.className = 'us-flash'; f.textContent = '+' + _num(n);
   k.appendChild(f); setTimeout(function () { f.remove(); }, 1800);
   if (_globe) _globe.wave();
+  soundEvent();
 }
 
 // ── הציור — הרכיבים נשארים והגבהים משתנים, כך שכל מעבר מונפש ──
@@ -253,26 +258,35 @@ function _delta(v, p, has) {
 }
 function _prevLbl() { return U.per === 'today' ? 'מול אתמול עד השעה הזו' : U.per === '24' ? 'מול היממה הקודמת' : U.per === 'day' ? 'מול היום שלפניו' : 'מול השבוע הקודם'; }
 
-// הפעילים עכשיו — משני צדי הגלובוס, לסירוגין מימין ומשמאל, ומחוברים אליו; מי שמעבר לשישה — בשורה מתחתיו
-function _nowDraw(a) {
-  var h = a.join('');
+// מי שנראה ב-3 השעות האחרונות — לכל אדם הרגע האחרון והאפליקציה; המחוברים עכשיו ראשונים, ואחריהם מהאחרון
+function _active() {
+  var o = {}, now = Date.now();
+  U.s.forEach(function (x) { if (_human(x[1]) && now - x[2] < US_ACT_MS && (!o[x[1]] || x[2] > o[x[1]].t)) o[x[1]] = { p: x[1], app: x[0], t: x[2] }; });
+  return Object.keys(o).map(function (k) { var a = o[k], m = Math.max(1, Math.round((now - a.t) / 60000)); a.live = now - a.t < US_LIVE_MS; a.ago = a.live ? 'מחובר עכשיו' : m < 60 ? 'לפני ' + m + ' דק׳' : 'לפני ' + (m < 120 ? 'שעה' : 'שעתיים'); return a; }).sort(function (a, b) { return b.t - a.t; });
+}
+// הפעילים — משני צדי הגלובוס, לסירוגין מימין ומשמאל, ומחוברים אליו; מי שמעבר לשישה — בשורה מתחתיו
+function _nowDraw() {
+  var ps = _active(), live = ps.filter(function (x) { return x.live; }).length;
+  var a = ps.map(function (x) { return '<button class="us-nw' + (x.live ? ' is-live' : '') + '" data-app="' + x.app + '" data-act="usage" data-u="ppl:' + esc(x.p) + '">' + _avatar(x.p, x.app) + '<span><b>' + esc(_name(x.p)) + '</b><small>' + US_APPS[x.app] + '</small><small class="us-ago">' + x.ago + '</small></span></button>'; }), h = a.join('');
   if (_el('us-hero')._h === h) return;
   _el('us-hero')._h = h;
   var top = a.slice(0, US_SIDE * 2);
   _el('us-now-r').innerHTML = top.filter(function (x, i) { return !(i % 2); }).join('');
   _el('us-now-l').innerHTML = top.filter(function (x, i) { return i % 2; }).join('');
   _el('us-now').innerHTML = a.slice(US_SIDE * 2).join('');
-  _el('us-now-t').textContent = a.length === 1 ? 'אחד פעיל עכשיו' : a.length ? a.length + ' פעילים עכשיו' : 'אין פעילים בשעתיים האחרונות';
+  _el('us-now-t').textContent = a.length ? (live ? (live === 1 ? 'אחד מחובר עכשיו' : live + ' מחוברים עכשיו') + ' · ' : '') + (a.length === 1 ? 'אחד פעיל' : a.length + ' פעילים') + ' ב-3 השעות האחרונות' : 'אין פעילים ב-3 השעות האחרונות';
   if (_globe) _globe.links();
 }
 function _links() {
   var b = _el('us-globe').getBoundingClientRect(), mid = b.left + b.width / 2;
   return Array.from(document.querySelectorAll('.us-side .us-av')).map(function (e) {
     var r = e.getBoundingClientRect(), right = r.left > mid;
-    return { x: (right ? r.left - 5 : r.right + 5) - b.left, y: r.top + r.height / 2 - b.top, rgb: getComputedStyle(e.querySelector('i')).borderTopColor };
+    return { x: (right ? r.left - 5 : r.right + 5) - b.left, y: r.top + r.height / 2 - b.top, rgb: getComputedStyle(e.querySelector('i')).borderTopColor, live: e.parentNode.classList.contains('is-live') };
   });
 }
 function _spot(w, h) { return { x: w / 2, y: h / 2, r: Math.min(w * 0.27, h * 0.42) }; }
+function _soundIs() { return lsGet(US_SND) === '1'; }
+function _soundBtn() { var b = _el('us-snd'), on = _soundIs(); b.innerHTML = icon(on ? 'sound' : 'mute'); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'השתקה' : 'צליל רקע'; }
 function _clock() { var e = _el('us-clk'); if (e) e.textContent = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jerusalem' }); }
 
 function _status() {
@@ -308,11 +322,7 @@ function _draw() {
   // השורה המסכמת
   _el('us-sum').innerHTML = _summary(C, w);
 
-  // פעילים עכשיו — מהשעה הנוכחית ומזו שלפניה
-  var live = {}, n = _nowH();
-  ['a', 'u'].forEach(function (k) { U.rows[k].forEach(function (x) { if (x[2] < n - 1 || !_human(x[1]) || !x[4]) return; var o = live[x[1]] = live[x[1]] || { h: 0, app: x[0], act: 0 }; if (x[2] > o.h || (x[2] === o.h && k === 'a')) { o.h = x[2]; o.app = x[0]; } if (k === 'a') o.act += x[4]; }); });
-  var ids = Object.keys(live).sort(function (a, b) { return live[b].h - live[a].h || live[b].act - live[a].act; });
-  _nowDraw(ids.map(function (p) { return '<button class="us-nw" data-act="usage" data-u="ppl:' + esc(p) + '">' + _avatar(p, live[p].app) + '<span><b>' + esc(_name(p)) + '</b><small>' + US_APPS[live[p].app] + '</small></span></button>'; }));
+  _nowDraw();
 
   // ארבעת המספרים — המדד של כל המסך; קו המגמה וההשוואה
   US_METS.forEach(function (m) {
@@ -434,7 +444,7 @@ var _SKEL = '<div class="us-sk h1"></div><div class="us-sk c"></div><div class="
 function screenUsageHTML() {
   function pill(u, id, t) { return '<button class="us-pill" id="' + id + '" data-act="usage" data-u="' + u + '">' + t + '</button>'; }
   return '<div class="us-w"><div class="us-hd"><button class="us-back" data-act="usage" data-u="close" aria-label="חזרה">' + icon('close') + '</button><h1>' + esc(MSG_USAGE) + '</h1>' +
-    '<div class="us-live" id="us-live"><span class="us-pulse"></span><div><b id="us-clk"></b><span id="us-upd" aria-live="polite"></span></div><button id="us-ref" class="us-ref" data-act="usage" data-u="refresh" aria-label="רענון">' + icon('refresh') + '</button></div></div>' +
+    '<div class="us-live" id="us-live"><button id="us-snd" class="us-ref" data-act="usage" data-u="sound" aria-label="צליל רקע"></button><span class="us-pulse"></span><div><b id="us-clk"></b><span id="us-upd" aria-live="polite"></span></div><button id="us-ref" class="us-ref" data-act="usage" data-u="refresh" aria-label="רענון">' + icon('refresh') + '</button></div></div>' +
     '<div class="us-per" id="us-per">' + US_PERS.map(function (p) { return '<button data-act="usage" data-u="per:' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>' +
     '<div class="us-day" id="us-day" hidden><button id="us-day-p" data-act="usage" data-u="day:-1" aria-label="היום הקודם">›</button><b id="us-day-l"></b><button id="us-day-n" data-act="usage" data-u="day:1" aria-label="היום הבא">‹</button></div>' +
     '<div class="us-miss" id="us-miss" hidden></div>' +
@@ -483,6 +493,9 @@ function _wire() {
 }
 // בכל כניסה ליומן — בעלייה, ובחזרה לחזית אחרי חמש דקות: הנתונים מגיעים ברקע, והדשבורד נפתח מלא
 function usagePreload() {
+  // למנהלים בלבד, כמו בשרת (sh-usage)
+  if (!gauthIsAdmin()) return;
+  var b = _el('usage-btn'); if (b) b.hidden = false;
   if (!U.rows) _restore();
   _load(false, true);
   document.addEventListener('visibilitychange', function () {
@@ -494,7 +507,7 @@ function _key(e) { if (e.key !== 'Escape' || !U.open) return; if (_el('us-ov').f
 function _pop() { if (U.open) _close(); }
 
 function usageOpen() {
-  if (U.open) return;
+  if (U.open || !gauthIsAdmin()) return;
   var v = _node('div', 'usage'); v.id = 'usageView'; v.innerHTML = screenUsageHTML();
   document.body.appendChild(v); document.body.classList.add('locked');
   U.open = true; U.err = ''; U.cnt = {}; U.sel = U.app = U.who = null; U.per = '24';
@@ -502,6 +515,7 @@ function usageOpen() {
   // המסך כהה תמיד — גם הפס של הטלפון, ובסגירה חוזר לצבעו
   var th = document.querySelector('meta[name=theme-color]'); if (th) { _theme = th.content; th.content = US_BG; }
   _globe = globe(_el('us-globe'), _spot, _links);
+  _soundBtn(); if (_soundIs()) soundOn();
   _clock(); _clkT = setInterval(_clock, 1000);
   _wire(); _draw(); _load();
   _poll = setInterval(_vis, US_POLL_MS);
@@ -512,6 +526,7 @@ function usageOpen() {
 }
 function _close() {
   _stop(); clearInterval(_poll); clearInterval(_clkT); U.open = false; _drag = null;
+  soundOff();
   if (_globe) { _globe.stop(); _globe = null; }
   var th = document.querySelector('meta[name=theme-color]'); if (th && _theme) th.content = _theme;
   document.removeEventListener('visibilitychange', _vis); document.removeEventListener('keydown', _key); removeEventListener('popstate', _pop);
@@ -526,6 +541,7 @@ function usageAct(el) {
   if (k === 'open') return usageOpen();
   if (k === 'close') return usageClose();
   if (k === 'refresh') return _load(true);
+  if (k === 'sound') { lsSet(US_SND, _soundIs() ? '0' : '1'); _soundBtn(); return _soundIs() ? soundOn() : soundOff(); }
   if (k === 'sheet-x' || k === 'veil') return _sheetOff();
     if (k === 'ppl') return _person(v);
   if (k === 'none') return; // לחיצה בתוך הכרטיס, ועמודה שאינה אדם

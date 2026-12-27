@@ -27,7 +27,7 @@ function screenPickHTML() {
       return '<button class="yeshiva-tile" data-act="pick-yeshiva" data-yeshiva="' + y.id + '"><span class="yeshiva-pic">' + yaLogoSVG(y.id) + '</span><span class="yeshiva-nm">' + esc(y.name) + '</span></button>';
     }).join('')}</div>
     <div class="ys-pick-wides">
-      <button class="ys-pick-wide" data-act="usage" data-u="open"><span class="ys-alt-ic">${icon('chart')}</span>${esc(MSG_USAGE)}</button>
+      <button class="ys-pick-wide" id="usage-btn" data-act="usage" data-u="open" hidden><span class="ys-alt-ic">${icon('chart')}</span>${esc(MSG_USAGE)}</button>
       <button class="ys-pick-wide" data-act="dev-notes"><span class="ys-alt-ic">${icon('edit')}</span>${esc(MSG_DEV_NOTES)}</button>
     </div>
     <div class="ys-pick-aside">
