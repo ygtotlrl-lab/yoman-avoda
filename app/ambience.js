@@ -1,41 +1,50 @@
-// app/ambience.js — צליל הרקע של הדשבורד: נוצר בקוד (Web Audio), בלי קובץ ובלי רשת
-// שכבה נמוכה ונושמת, אקורדים איטיים שמתחלפים כל 12 שניות, פעימה עמומה, ומדי פעם צליל מכ״ם רחוק; פעולה חדשה — שני צלילים עולים.
-var CHORDS = [[146.8, 220, 293.7, 349.2], [116.5, 233.1, 293.7, 440], [98, 196, 293.7, 466.2], [110, 220, 277.2, 392]];
-var PINGS = [1174.7, 880, 1396.9, 1046.5], CHORD_S = 12, STEP_S = 4;
+// app/ambience.js — צליל הרקע של הדשבורד: פס קול של מהדורת חדשות, נוצר בקוד (Web Audio), בלי קובץ ובלי רשת
+// סולם מז׳ורי בהיר ב-108 פעימות לדקה: תבנית צלילים קצרים שרצה, אקורדים חמים, בס ותוף רכים; שמונה תיבות מלאות ושמונה קלות לסירוגין; פעולה חדשה — שני צלילי פעמון עולים.
+var BEAT = 60 / 108, S16 = BEAT / 4, STEP_S = 4;
+// לכל שתי תיבות — הבס, ושלושת צלילי האקורד: רה · סול · סי מינור · לה
+var CHORDS = [[73.4, 293.7, 370, 440], [98, 293.7, 392, 493.9], [123.5, 293.7, 370, 493.9], [110, 277.2, 329.6, 440]];
+var RUN = [0, 2, 1, 2, 3, 2, 1, 2], LEAD = [[0, 880], [6, 740], [12, 880], [16, 987.8], [24, 880]];
 
 function _room(cx) {
-  // הד של אולם — רעש שדועך; מחושב פעם אחת
-  var n = Math.floor(cx.sampleRate * 4), b = cx.createBuffer(2, n, cx.sampleRate);
+  // הד קצר של אולפן — רעש שדועך; מחושב פעם אחת
+  var n = Math.floor(cx.sampleRate * 1.4), b = cx.createBuffer(2, n, cx.sampleRate);
   for (var c = 0; c < 2; c++) { var d = b.getChannelData(c); for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
   var v = cx.createConvolver(); v.buffer = b; return v;
 }
 function _gain(cx, v, to) { var g = cx.createGain(); g.gain.value = v; g.connect(to); return g; }
+function _filt(cx, type, f, to) { var b = cx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.connect(to); return b; }
 function _note(cx, to, type, f, t, up, hold, down, vol) {
   var o = cx.createOscillator(), g = _gain(cx, 0, to);
   o.type = type; o.frequency.value = f; o.connect(g);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + up); g.gain.setValueAtTime(vol, t + up + hold); g.gain.exponentialRampToValueAtTime(0.0001, t + up + hold + down);
-  o.start(t); o.stop(t + up + hold + down + 0.1);
+  o.start(t); o.stop(t + up + hold + down + 0.05);
   return o;
 }
-// cx — הקשר השמע (גם Offline, לבדיקה); מחזיר את התזמון של כל קטע זמן
+// cx — הקשר השמע (גם Offline, לבדיקה); plan(to) מתזמן את כל הצלילים עד הרגע to
 function ambience(cx) {
-  var lim = cx.createDynamicsCompressor(), out = _gain(cx, 0, lim), room = _room(cx), wet = _gain(cx, 0.5, out), send = _gain(cx, 1, room), t0 = cx.currentTime;
-  lim.connect(cx.destination); room.connect(wet);
-  out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(0.8, t0 + 4);
-  // השכבה הנמוכה — מסונן שנפתח ונסגר לאט; ההרמוניות נשמעות גם ברמקול של טלפון
-  var lp = cx.createBiquadFilter(), low = _gain(cx, 0.1, out), lfo = cx.createOscillator(), dep = _gain(cx, 190, lp.frequency);
-  lp.type = 'lowpass'; lp.frequency.value = 430; lp.Q.value = 2; lp.connect(low); lp.connect(_gain(cx, 0.12, send));
-  lfo.frequency.value = 0.06; lfo.connect(dep); lfo.start(t0);
-  [73.4, 73.7, 110.1, 146.5].forEach(function (f, i) { var o = cx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(_gain(cx, i < 2 ? 0.55 : 0.28, lp)); o.start(t0); });
-  var soft = cx.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 1100; soft.connect(_gain(cx, 0.7, out)); soft.connect(_gain(cx, 0.8, send));
-  var chord = 0, nextC = t0 + 0.5, nextB = t0 + 3, nextP = t0 + 6;
-  function plan(to) {
-    for (; nextC < to; nextC += CHORD_S) { CHORDS[chord++ % CHORDS.length].forEach(function (f, i) { _note(cx, soft, 'triangle', f * (1 + (i % 2 ? 0.0015 : -0.0015)), nextC + i * 0.35, 4.5, 4, 8, i ? 0.05 : 0.07); }); }
-    for (; nextB < to; nextB += 3) [0, 0.34].forEach(function (d, i) { var o = _note(cx, out, 'sine', 95, nextB + d, 0.015, 0.03, 0.42, i ? 0.13 : 0.2); o.frequency.exponentialRampToValueAtTime(52, nextB + d + 0.3); });
-    for (; nextP < to; nextP += 8 + Math.random() * 6) ping(PINGS[Math.random() * PINGS.length | 0], nextP, 0.035);
+  var lim = cx.createDynamicsCompressor(), out = _gain(cx, 0, lim), t0 = cx.currentTime, room = _room(cx), send = _gain(cx, 0.5, room), n = 0;
+  lim.connect(cx.destination); room.connect(_gain(cx, 0.5, out));
+  out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(0.75, t0 + 1.5);
+  var pluck = _filt(cx, 'lowpass', 2400, out), pad = _filt(cx, 'lowpass', 1500, out), hat = _filt(cx, 'highpass', 7000, out);
+  pluck.connect(send); pad.connect(send);
+  var nb = cx.createBuffer(1, Math.floor(cx.sampleRate * 0.05), cx.sampleRate), nd = nb.getChannelData(0);
+  for (var i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / nd.length, 4);
+  function tick(t, v) { var b = cx.createBufferSource(); b.buffer = nb; b.connect(_gain(cx, v, hat)); b.start(t); }
+  function step(k, t) {
+    var c = CHORDS[(k >> 5) % 4], s = k % 32, q = k % 16, full = (k >> 7) % 2 === 0, x = RUN[k % 8];
+    if (!s) for (var i = 1; i < 4; i++) { _note(cx, pad, 'sawtooth', c[i] * 1.002, t, 0.25, 3.2, 1.2, 0.028); _note(cx, pad, 'triangle', c[i] * 0.998, t, 0.25, 3.2, 1.2, 0.05); }
+    _note(cx, pluck, 'triangle', x ? c[x] * 2 : c[1], t, 0.004, 0.02, 0.2, q % 4 ? 0.055 : 0.1);
+    if (q === 0 || q === 6 || q === 8 || q === 14) _note(cx, out, 'triangle', c[0] * 2, t, 0.008, 0.09, 0.16, 0.14);
+    if (q % 4 === 2) tick(t, 0.16); else if (full) tick(t, 0.06);
+    if (full && q % 8 === 0) _note(cx, out, 'sine', 140, t, 0.004, 0.02, 0.16, 0.24).frequency.exponentialRampToValueAtTime(65, t + 0.1);
+    if (full && (k >> 5) % 4 % 2 === 0) LEAD.forEach(function (l) { if (l[0] === s) bell(l[1], t, 0.045); });
   }
-  function ping(f, t, v) { _note(cx, send, 'sine', f, t, 0.01, 0.04, 1.6, v); _note(cx, out, 'sine', f, t, 0.01, 0.02, 0.9, v * 0.4); }
-  return { plan: plan, event: function () { var t = cx.currentTime + 0.05; ping(880, t, 0.07); ping(1174.7, t + 0.22, 0.09); }, fade: function () { var t = cx.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + 0.8); } };
+  function bell(f, t, v) { [out, send].forEach(function (to) { _note(cx, to, 'sine', f, t, 0.005, 0.05, 0.7, v); }); _note(cx, out, 'sine', f * 2, t, 0.005, 0.02, 0.3, v * 0.35); }
+  return {
+    plan: function (to) { for (;; n++) { var t = t0 + 0.1 + n * S16; if (t >= to) return; if (t >= cx.currentTime) step(n, t); } },
+    event: function () { var t = cx.currentTime + 0.05; bell(1174.7, t, 0.12); bell(1480, t + BEAT / 2, 0.14); },
+    fade: function () { var t = cx.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + 0.6); }
+  };
 }
 
 // הנגן שבמסך: פועל ונעצר, ושותק כשהמסך ברקע
