@@ -54,8 +54,7 @@ var MSG_TASK_EXISTS = 'המשימה כבר קיימת בקטגוריה';
 var MSG_INFRA_TABLE = 'טבלת התשתית';
 var MSG_WRAP_TABLE = 'תקן המעטפות';
 var MSG_REASONS_TABLE = 'טבלת ההנמקות';
-var MSG_USAGE = 'דשבורד אפליקציות';
-var MSG_USAGE_PRIVATE = 'חסוי — לא להעברה';
+var MSG_USAGE = 'דשבורד';
 
 
 // המסך הריק אינו מבטיח פעולה — אין במסך דרך להוסיף קטגוריה, וקטגוריות המוסד נבנות במסד.
@@ -120,6 +119,6 @@ export { CATS_RESET_KEY, DAY_VALUE_MAP, HMO, HUNKNOWN, MSG_ALREADY_AT,
          MSG_NOTHING_TO_SHARE, MSG_NO_CATS, MSG_NO_ROWS,
          MSG_PICK_CATEGORY, MSG_ROW_GONE,
          MSG_SUBTASK_EXISTS, MSG_DEV_NOTES, MSG_SWITCH_HOME, MSG_SWITCH_YESHIVA,
-         MSG_TASK_EXISTS, MSG_WRAP_TABLE, MSG_REASONS_TABLE, MSG_USAGE, MSG_USAGE_PRIVATE, MSG_YESHIVA_UNKNOWN,
+         MSG_TASK_EXISTS, MSG_WRAP_TABLE, MSG_REASONS_TABLE, MSG_USAGE, MSG_YESHIVA_UNKNOWN,
          PK_ARC, PK_ENTRY, PK_SET, SB_KEY, SB_URL, YA_ROWS_TABLE, YA_SET_KEYS, YESHIVOT,
          MSG_NEED_CAT_TASK, ARC_FREE_LABEL };

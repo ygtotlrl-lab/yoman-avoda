@@ -40,6 +40,7 @@ var CORE = [
   './app/screens/log.js',
   './app/screens/pick.js',
   './app/screens/usage.js',
+  './app/globe.js',
   './app/screens/settings.js',
   './app/main.js',
   './manifest.json',
