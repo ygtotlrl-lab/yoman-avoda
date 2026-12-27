@@ -332,10 +332,9 @@ function _clock() { var e = _el('us-clk'); if (e) e.textContent = new Date().toL
 
 function _status() {
   var e = _el('us-upd'); if (!e) return;
-  var t = U.at ? new Date(U.at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' }) : '';
-  e.textContent = (U.err ? U.err + ' · ' : '') + (t ? 'עודכן ב-' + t : U.busy ? 'טוען…' : '');
+  // המסך מתעדכן מעצמו, ולכן רק תקלה נכתבת
+  e.textContent = U.err;
   _el('us-live').classList.toggle('is-off', !!U.err);
-  _el('us-ref').classList.toggle('is-busy', U.busy);
 }
 
 function _draw() {
@@ -485,12 +484,12 @@ var _SKEL = '<div class="us-sk h1"></div><div class="us-sk c"></div><div class="
 function screenUsageHTML() {
   function pill(u, id, t) { return '<button class="us-pill" id="' + id + '" data-act="usage" data-u="' + u + '">' + t + '</button>'; }
   return '<div class="us-w"><div class="us-hd"><button class="us-back" data-act="usage" data-u="close" aria-label="חזרה">' + icon('close') + '</button><h1 lang="en" dir="ltr">' + esc(MSG_USAGE_TITLE) + '</h1>' +
-    '<div class="us-live" id="us-live"><button id="us-snd" class="us-ref" data-act="usage" data-u="sound" aria-label="צליל רקע"></button><button id="us-dev" class="us-ref" data-act="usage" data-u="dev" aria-label="מכשירים במקום שמות"></button><span class="us-pulse"></span><div><b id="us-clk"></b><span id="us-upd" aria-live="polite"></span></div><button id="us-ref" class="us-ref" data-act="usage" data-u="refresh" aria-label="רענון">' + icon('refresh') + '</button></div></div>' +
+    '<div class="us-live" id="us-live"><button id="us-snd" class="us-ref" data-act="usage" data-u="sound" aria-label="צליל רקע"></button><button id="us-dev" class="us-ref" data-act="usage" data-u="dev" aria-label="מכשירים במקום שמות"></button><span class="us-pulse"></span><div><b id="us-clk"></b><span id="us-upd" aria-live="polite"></span></div></div></div>' +
     '<div class="us-miss" id="us-miss" hidden></div>' +
     '<div class="us-deck"><div class="us-hero" id="us-hero"><canvas class="us-globe" id="us-globe" aria-hidden="true"></canvas><div class="us-side" id="us-now-r"></div><div class="us-side" id="us-now-l"></div></div><div class="us-now" id="us-now"></div>' +
+    US_METS.map(function (m) { return '<button class="us-k k-' + m[0] + '" id="us-k-' + m[0] + '" data-act="usage" data-u="m:' + m[0] + '"><span>' + m[1] + '</span><b>–</b><small></small><span class="us-sp"></span></button>'; }).join('') +
     '<div class="us-ctl"><div class="us-per" id="us-per">' + US_PERS.map(function (p) { return '<button data-act="usage" data-u="per:' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>' +
-    '<div class="us-day" id="us-day" hidden><button id="us-day-p" data-act="usage" data-u="day:-1" aria-label="היום הקודם">›</button><b id="us-day-l"></b><button id="us-day-n" data-act="usage" data-u="day:1" aria-label="היום הבא">‹</button></div></div>' +
-    US_METS.map(function (m) { return '<button class="us-k k-' + m[0] + '" id="us-k-' + m[0] + '" data-act="usage" data-u="m:' + m[0] + '"><span>' + m[1] + '</span><b>–</b><small></small><span class="us-sp"></span></button>'; }).join('') + '</div>' +
+    '<div class="us-day" id="us-day" hidden><button id="us-day-p" data-act="usage" data-u="day:-1" aria-label="היום הקודם">›</button><b id="us-day-l"></b><button id="us-day-n" data-act="usage" data-u="day:1" aria-label="היום הבא">‹</button></div></div></div>' +
     '<div id="us-skel">' + _SKEL + '</div><div id="us-body" class="us-body" hidden>' +
     '<div class="us-sum" id="us-sum"></div>' +
     '<section class="us-c"><div class="us-th"><h2 id="us-tl-h"></h2><div class="us-r">' + pill('clear', 'us-clr', 'ניקוי הסינון') + pill('play', 'us-play', '') + '</div></div>' +
