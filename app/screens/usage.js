@@ -17,7 +17,7 @@ var US_PERS = [['today', 'היום'], ['24', '24 שעות'], ['7', '7 ימים']
 var US_METS = [['ppl', 'אנשים'], ['dev', 'מכשירים'], ['time', 'זמן מסך'], ['act', 'פעולות']];
 var US_POLL_MS = 30000, US_FULL_MS = 10 * 60000, US_PRE_MS = 5 * 60000, US_TRY_MS = 25000, US_H = 150;
 // המטמון — כל 30 הימים, כך שהמסך נפתח מלא גם בלי רשת; המפתח במרשם המכשיר (LS_CFG.keys)
-var US_LS = 'ya_usage_last', US_SND = 'ya_usage_sound', USAGE_LS_KEYS = [US_LS, US_SND];
+var US_LS = 'ya_usage_last', US_SND = 'ya_usage_sound', US_TUNE = 'ya_usage_tune', USAGE_LS_KEYS = [US_LS, US_SND, US_TUNE];
 // פעיל — נראה ב-3 השעות האחרונות; מחובר עכשיו — בשתי הדקות וחצי האחרונות (המדידה נשלחת פעם בדקה)
 var US_ACT_MS = 3 * 3600000, US_LIVE_MS = 150000;
 
@@ -286,6 +286,8 @@ function _links() {
 }
 function _spot(w, h) { return { x: w / 2, y: h / 2, r: Math.min(w * 0.27, h * 0.42) }; }
 function _soundIs() { return lsGet(US_SND) === '1'; }
+// בכל הפעלה — המנגינה הבאה בתור
+function _soundPlay() { var n = +lsGet(US_TUNE, '0') || 0; lsSet(US_TUNE, String((n + 1) % 3)); soundOn(n); }
 function _soundBtn() { var b = _el('us-snd'), on = _soundIs(); b.innerHTML = icon(on ? 'sound' : 'mute'); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'השתקה' : 'צליל רקע'; }
 function _clock() { var e = _el('us-clk'); if (e) e.textContent = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jerusalem' }); }
 
@@ -515,7 +517,7 @@ function usageOpen() {
   // המסך כהה תמיד — גם הפס של הטלפון, ובסגירה חוזר לצבעו
   var th = document.querySelector('meta[name=theme-color]'); if (th) { _theme = th.content; th.content = US_BG; }
   _globe = globe(_el('us-globe'), _spot, _links);
-  _soundBtn(); if (_soundIs()) soundOn();
+  _soundBtn(); if (_soundIs()) _soundPlay();
   _clock(); _clkT = setInterval(_clock, 1000);
   _wire(); _draw(); _load();
   _poll = setInterval(_vis, US_POLL_MS);
@@ -541,7 +543,7 @@ function usageAct(el) {
   if (k === 'open') return usageOpen();
   if (k === 'close') return usageClose();
   if (k === 'refresh') return _load(true);
-  if (k === 'sound') { lsSet(US_SND, _soundIs() ? '0' : '1'); _soundBtn(); return _soundIs() ? soundOn() : soundOff(); }
+  if (k === 'sound') { lsSet(US_SND, _soundIs() ? '0' : '1'); _soundBtn(); return _soundIs() ? _soundPlay() : soundOff(); }
   if (k === 'sheet-x' || k === 'veil') return _sheetOff();
     if (k === 'ppl') return _person(v);
   if (k === 'none') return; // לחיצה בתוך הכרטיס, ועמודה שאינה אדם

@@ -1,9 +1,18 @@
 // app/ambience.js — צליל הרקע של הדשבורד: פס קול של מהדורת חדשות, נוצר בקוד (Web Audio), בלי קובץ ובלי רשת
-// סולם מז׳ורי בהיר ב-108 פעימות לדקה: תבנית צלילים קצרים שרצה, אקורדים חמים, בס ותוף רכים; שמונה תיבות מלאות ושמונה קלות לסירוגין; פעולה חדשה — שני צלילי פעמון עולים.
-var BEAT = 60 / 108, S16 = BEAT / 4, STEP_S = 4;
-// לכל שתי תיבות — הבס, ושלושת צלילי האקורד: רה · סול · סי מינור · לה
-var CHORDS = [[73.4, 293.7, 370, 440], [98, 293.7, 392, 493.9], [123.5, 293.7, 370, 493.9], [110, 277.2, 329.6, 440]];
-var RUN = [0, 2, 1, 2, 3, 2, 1, 2], LEAD = [[0, 880], [6, 740], [12, 880], [16, 987.8], [24, 880]];
+// שלוש מנגינות מקוריות (TUNES) בסולם מז׳ורי בהיר, ובכל כניסה הבאה בתור: תבנית צלילים קצרים שרצה, אקורדים חמים, בס ותוף רכים; שמונה תיבות מלאות ושמונה קלות לסירוגין; פעולה חדשה — שני צלילי פעמון עולים.
+var STEP_S = 4;
+// מנגינה: bpm · chords — לכל שתי תיבות הבס ושלושת צלילי האקורד · run — התבנית שרצה (0 — צליל האקורד הנמוך, 1–3 — אוקטבה מעליו, null — שקט) · acc — הצלילים המודגשים · bass · kick · hat — הצעדים בתיבה (16) · lead — [צעד, תדר] בכל אחד מארבעת האקורדים · voice — הכלי של המנגינה
+var TUNES = [
+  // מהדורה — רה מז׳ור: רה · סול · סי מינור · לה
+  { bpm: 108, chords: [[73.4, 293.7, 370, 440], [98, 293.7, 392, 493.9], [123.5, 293.7, 370, 493.9], [110, 277.2, 329.6, 440]], run: [0, 2, 1, 2, 3, 2, 1, 2], acc: [0, 4, 8, 12], bass: [0, 6, 8, 14], kick: [0, 8], hat: [2, 6, 10, 14], voice: 'bell',
+    lead: [[[0, 880], [6, 740], [12, 880], [16, 987.8], [24, 880]], [], [[0, 880], [6, 740], [12, 880], [16, 987.8], [24, 880]], []] },
+  // מבזק — סול מז׳ור, מהיר: מיתרים קצרים וכלי נשיפה; סול · דו · רה · מי מינור
+  { bpm: 122, chords: [[98, 293.7, 392, 493.9], [130.8, 261.6, 329.6, 392], [73.4, 293.7, 370, 440], [82.4, 329.6, 392, 493.9]], run: [1, 1, null, 1, 2, null, 1, null, 3, 3, null, 3, 2, null, 1, null], acc: [0, 3, 8, 11], bass: [0, 3, 8, 11, 14], kick: [0, 4, 8, 12], hat: [2, 6, 10, 14], voice: 'horn',
+    lead: [[[0, 587.3], [4, 784], [12, 740], [16, 784]], [[8, 659.3], [12, 784], [16, 1046.5]], [[0, 880], [8, 740], [16, 587.3]], [[8, 784], [12, 740], [16, 659.3]]] },
+  // חדשות העולם — פה מז׳ור, אוורירי: מרימבה בשלוש־שלוש־שתיים ופעמון רחב; פה · לה מינור · סי במול · דו
+  { bpm: 114, chords: [[87.3, 349.2, 440, 523.3], [110, 329.6, 440, 523.3], [116.5, 349.2, 466.2, 587.3], [130.8, 329.6, 392, 523.3]], run: [1, null, 3, 2, null, 3, 1, null, 2, null, 3, 1, null, 3, 2, 3], acc: [0, 3, 6, 11], bass: [0, 6, 12], kick: [0, 6, 8], hat: [4, 12, 14], voice: 'bell',
+    lead: [[[4, 1046.5], [10, 880], [16, 698.5]], [[4, 784], [10, 880], [20, 659.3]], [[0, 932.3], [6, 880], [12, 698.5], [22, 784]], [[4, 784], [16, 1046.5]]] }
+];
 
 function _room(cx) {
   // הד קצר של אולפן — רעש שדועך; מחושב פעם אחת
@@ -21,7 +30,8 @@ function _note(cx, to, type, f, t, up, hold, down, vol) {
   return o;
 }
 // cx — הקשר השמע (גם Offline, לבדיקה); plan(to) מתזמן את כל הצלילים עד הרגע to
-function ambience(cx) {
+function ambience(cx, tune) {
+  var T = TUNES[tune % TUNES.length], S16 = 15 / T.bpm;
   var lim = cx.createDynamicsCompressor(), out = _gain(cx, 0, lim), t0 = cx.currentTime, room = _room(cx), send = _gain(cx, 0.5, room), n = 0;
   lim.connect(cx.destination); room.connect(_gain(cx, 0.5, out));
   out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(0.75, t0 + 1.5);
@@ -31,18 +41,19 @@ function ambience(cx) {
   for (var i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / nd.length, 4);
   function tick(t, v) { var b = cx.createBufferSource(); b.buffer = nb; b.connect(_gain(cx, v, hat)); b.start(t); }
   function step(k, t) {
-    var c = CHORDS[(k >> 5) % 4], s = k % 32, q = k % 16, full = (k >> 7) % 2 === 0, x = RUN[k % 8];
-    if (!s) for (var i = 1; i < 4; i++) { _note(cx, pad, 'sawtooth', c[i] * 1.002, t, 0.25, 3.2, 1.2, 0.028); _note(cx, pad, 'triangle', c[i] * 0.998, t, 0.25, 3.2, 1.2, 0.05); }
-    _note(cx, pluck, 'triangle', x ? c[x] * 2 : c[1], t, 0.004, 0.02, 0.2, q % 4 ? 0.055 : 0.1);
-    if (q === 0 || q === 6 || q === 8 || q === 14) _note(cx, out, 'triangle', c[0] * 2, t, 0.008, 0.09, 0.16, 0.14);
-    if (q % 4 === 2) tick(t, 0.16); else if (full) tick(t, 0.06);
-    if (full && q % 8 === 0) _note(cx, out, 'sine', 140, t, 0.004, 0.02, 0.16, 0.24).frequency.exponentialRampToValueAtTime(65, t + 0.1);
-    if (full && (k >> 5) % 4 % 2 === 0) LEAD.forEach(function (l) { if (l[0] === s) bell(l[1], t, 0.045); });
+    var h = (k >> 5) % 4, c = T.chords[h], s = k % 32, q = k % 16, full = (k >> 7) % 2 === 0, x = T.run[k % T.run.length], long = S16 * 32;
+    if (!s) for (var i = 1; i < 4; i++) { _note(cx, pad, 'sawtooth', c[i] * 1.002, t, 0.25, long - 1.2, 1.2, 0.028); _note(cx, pad, 'triangle', c[i] * 0.998, t, 0.25, long - 1.2, 1.2, 0.05); }
+    if (x != null) _note(cx, pluck, 'triangle', x ? c[x] * 2 : c[1], t, 0.004, 0.02, 0.2, T.acc.indexOf(q) < 0 ? 0.055 : 0.1);
+    if (T.bass.indexOf(q) >= 0) _note(cx, out, 'triangle', c[0] * 2, t, 0.008, 0.09, 0.16, 0.14);
+    if (T.hat.indexOf(q) >= 0) tick(t, 0.16); else if (full) tick(t, 0.06);
+    if (full && T.kick.indexOf(q) >= 0) _note(cx, out, 'sine', 140, t, 0.004, 0.02, 0.16, 0.24).frequency.exponentialRampToValueAtTime(65, t + 0.1);
+    if (full) T.lead[h].forEach(function (l) { if (l[0] === s) (T.voice === 'horn' ? horn : bell)(l[1], t, 0.045); });
   }
+  function horn(f, t, v) { _note(cx, pad, 'sawtooth', f, t, 0.03, 0.22, 0.35, v * 1.3); _note(cx, pad, 'triangle', f / 2, t, 0.03, 0.22, 0.35, v * 1.6); }
   function bell(f, t, v) { [out, send].forEach(function (to) { _note(cx, to, 'sine', f, t, 0.005, 0.05, 0.7, v); }); _note(cx, out, 'sine', f * 2, t, 0.005, 0.02, 0.3, v * 0.35); }
   return {
     plan: function (to) { for (;; n++) { var t = t0 + 0.1 + n * S16; if (t >= to) return; if (t >= cx.currentTime) step(n, t); } },
-    event: function () { var t = cx.currentTime + 0.05; bell(1174.7, t, 0.12); bell(1480, t + BEAT / 2, 0.14); },
+    event: function () { var t = cx.currentTime + 0.05; bell(1174.7, t, 0.12); bell(1480, t + 0.28, 0.14); },
     fade: function () { var t = cx.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + 0.6); }
   };
 }
@@ -50,10 +61,10 @@ function ambience(cx) {
 // הנגן שבמסך: פועל ונעצר, ושותק כשהמסך ברקע
 var _cx = null, _am = null, _tm = null;
 function _vis() { if (_cx) { if (document.hidden) _cx.suspend(); else _cx.resume(); } }
-function soundOn() {
+function soundOn(tune) {
   if (_cx || !(window.AudioContext || window.webkitAudioContext)) return;
   _cx = new (window.AudioContext || window.webkitAudioContext)();
-  _am = ambience(_cx);
+  _am = ambience(_cx, tune);
   function step() { if (_cx && _cx.state === 'running') _am.plan(_cx.currentTime + STEP_S * 2); }
   _cx.resume().then(step); _tm = setInterval(step, STEP_S * 500);
   document.addEventListener('visibilitychange', _vis);
