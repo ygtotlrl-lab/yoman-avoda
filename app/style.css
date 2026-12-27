@@ -222,7 +222,9 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 [hidden]+.ys-pick-wide{grid-column:1/-1}
 .ys-pick-wide .ys-alt-ic{width:calc(32*var(--u));height:calc(32*var(--u));border-radius:calc(11*var(--u));background:var(--brand-soft);align-items:center;justify-content:center;flex:none}
 .ys-pick-aside{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-5)}
-.ys-pick-alt{display:flex;flex-direction:column;align-items:center;gap:calc(6*var(--u));padding:calc(12*var(--u)) var(--sp-1) calc(10*var(--u));font-size:calc(11.5*var(--u));font-weight:600;line-height:1.25;color:var(--text-2)}
+.ys-pick-alt{display:flex;flex-direction:column;align-items:center;gap:calc(6*var(--u));padding:calc(16*var(--u)) var(--sp-1) calc(10*var(--u));font-size:calc(11.5*var(--u));font-weight:600;line-height:1.25;position:relative;overflow:hidden}
+/* פס עליון בכחול הסמל — כמו לשונית של מסמך */
+.ys-pick-alt::before{content:"";position:absolute;inset:0 0 auto;height:calc(5*var(--u));background:var(--deep-1)}
 .ys-alt-ic{color:var(--brand-ink);display:flex}
 .ys-alt-ic .ico{width:calc(20*var(--u));height:calc(20*var(--u))}
 :is(.ys-pick-wide,.ys-pick-alt):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -253,10 +255,13 @@ html:has(.usage){background:#050B16}
 .us-hd h1{font-family:'Frank Ruhl Libre',serif;font-size:var(--fs-6);font-weight:900;color:var(--mark);line-height:1.1;white-space:nowrap}
 .us-back,.us-ref{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
 .usage .us-back{background:var(--card);border:1px solid var(--us-line)}
-.us-back .ico,.us-ref .ico,.us-x .ico{width:18px;height:18px}
-.us-live{margin-inline-start:auto;display:flex;align-items:center;gap:var(--sp-4);color:var(--text-2);font-variant-numeric:tabular-nums;font-size:var(--fs-1);line-height:1.25;white-space:nowrap}
+/* המרחק שבין האייקונים, ובינם לשעון ולסגירה — אחד: רוחב הכפתור פחות האייקון */
+.us-live{--us-gap:22px}.us-ref{width:calc(20px + var(--us-gap));color:var(--text)}.us-ref .ico{width:20px;height:20px}
+.us-back .ico,.us-x .ico{width:18px;height:18px}
+.us-live{margin-inline-start:auto;display:flex;align-items:center;color:var(--text-2);font-variant-numeric:tabular-nums;font-size:var(--fs-1);line-height:1.25;white-space:nowrap}
 .us-live b{display:block;font-size:var(--fs-5);font-weight:500;color:var(--text);letter-spacing:.02em}
-.us-pulse{width:9px;height:9px;border-radius:50%;background:var(--ok);animation:us-pulse 1.8s infinite}
+.us-live .us-back{margin-inline-start:var(--us-gap)}
+.us-pulse{margin-inline:calc(var(--us-gap)/2) 9px;width:9px;height:9px;border-radius:50%;background:var(--ok);animation:us-pulse 1.8s infinite}
 .us-live.is-off .us-pulse{background:var(--warn);animation:none}
 @keyframes us-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 55%,transparent)}80%,100%{box-shadow:0 0 0 9px transparent}}
 .us-per{display:flex;gap:var(--sp-3);overflow-x:auto;scrollbar-width:none;padding:var(--sp-1)}
@@ -275,7 +280,6 @@ html:has(.usage){background:#050B16}
 .us-th h2,.us-hrs+h4,.us-sheet h4{font-size:var(--fs-4);font-weight:800;color:var(--mark)}
 .us-r{margin-inline-start:auto;display:flex;gap:var(--sp-3)}
 .usage .us-pill{display:inline-flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-5);border-radius:var(--r-7);background:var(--brand-soft);color:var(--brand-ink);font-weight:700}
-.usage .us-ref.is-on{color:var(--accent)}
 /* בורר התקופה — מתחת לארבעת המספרים */
 .us-ctl{grid-column:1/-1;padding-block:var(--sp-4);display:grid;gap:var(--sp-4);justify-items:center;min-width:0}.us-ctl>*{max-width:100%}.us-av .ico{width:22px;height:22px}
 .us-now{grid-column:1/-1;padding-top:var(--sp-4);display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:var(--sp-5) var(--sp-4);padding-bottom:var(--sp-4)}.us-now:empty{display:none}.us-now .us-nw{width:22%;min-width:72px;max-width:120px}
@@ -368,9 +372,9 @@ html:has(.usage){background:#050B16}
 @media (min-width:900px){.us-deck{grid-template-columns:1fr minmax(0,560px) 1fr;grid-template-rows:1fr 1fr;grid-auto-flow:column}.us-hero{grid-column:2;grid-row:1/3;height:360px}.us-now{grid-column:2;grid-row:3}.us-ctl{grid-row:4;grid-column:1/-1}.k-ppl,.k-dev{grid-column:1}.k-time,.k-act{grid-column:3}
   .usage .us-k{display:grid;grid-template-columns:auto 1fr;align-content:start;align-items:baseline;padding-top:var(--sp-6)}.us-k>span:first-child{grid-column:1/-1}.us-k>span:first-child{font-size:var(--fs-3)}.us-k b{font-size:2.3rem}.us-sp{height:44%}}
 @media (prefers-reduced-motion:reduce){.usage *,.usage *::after{animation:none!important}.us-sp::after{display:none}}
-@media (max-width:640px){.us-hd,.us-live{gap:var(--sp-3)}.us-back,.us-ref{width:36px;height:36px}.us-live b{font-size:var(--fs-4)}.us-pulse{margin-inline:var(--sp-2)}.us-c{padding:var(--sp-5)}.us-heat{gap:2px}}
-@media (max-width:480px){.usage .us-hd,.usage .us-live{gap:var(--sp-1)}.usage .us-hd h1{font-size:var(--fs-5);margin-inline-start:var(--sp-3)}.usage .us-live b{font-size:var(--fs-3)}.usage .us-pulse{margin-inline:var(--sp-1)}}
-@media (max-width:345px){.usage .us-pulse{display:none}.usage .us-ref,.usage .us-back{width:32px;height:32px}}
+@media (max-width:640px){.us-live{--us-gap:16px}.us-back{width:36px;height:36px}.us-live b{font-size:var(--fs-4)}.us-c{padding:var(--sp-5)}.us-heat{gap:2px}}
+@media (max-width:480px){.us-live{--us-gap:14px}.usage .us-hd h1{font-size:var(--fs-5)}.usage .us-live b{font-size:var(--fs-3)}}
+@media (max-width:345px){.us-live{--us-gap:12px}.usage .us-back{width:32px;height:32px}}
 @media (prefers-reduced-motion:reduce){.usage *{animation:none!important;transition:none!important}}
 
 /* ── הזנה ── */
@@ -526,12 +530,13 @@ html:has(.usage){background:#050B16}
 .subs-lbl{color:var(--text-3);font-size:var(--fs-1);margin:var(--sp-2) 0 var(--sp-1) 0}
 .task-add-row{margin-top:var(--sp-4)}
 .yeshiva-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-5)}
-/* במסך הראשי — שני המוסדות, והסמל ישר על הכרטיס, בלי רקע משלו: בכחול שלו, ובערכה הכהה בכחול הבהיר (--mark) */
+/* במסך הראשי — שני המוסדות, הכרטיס כולו תכלת, והסמל ישר עליו: בכחול שלו, ובערכה הכהה בכחול הבהיר (--mark) */
 .yeshiva-list.ys-pick-btns{grid-template-columns:repeat(2,minmax(0,1fr))}
-.ys-pick-btns .yeshiva-tile{aspect-ratio:auto;gap:calc(11*var(--u));padding:calc(17*var(--u)) var(--sp-4) calc(13*var(--u))}
+.ys-pick-btns .yeshiva-tile{aspect-ratio:auto;gap:calc(4*var(--u));padding:calc(10*var(--u)) var(--sp-4) calc(13*var(--u))}
+.ys-pick-card .ys-pick-btns .yeshiva-tile{background:var(--hdr-bg);border-color:var(--hdr-line)}
 .ys-pick-btns .yeshiva-nm{font-size:calc(16.5*var(--u))}
-.ys-pick-btns .yeshiva-pic{width:calc(88*var(--u));height:calc(88*var(--u));max-width:none;background:none;border-radius:0;overflow:visible}
-.ys-pick-btns .yeshiva-pic .ya-logo{width:150%}
+.ys-pick-btns .yeshiva-pic{width:calc(88*var(--u));height:calc(84*var(--u));max-width:none;background:none;border-radius:0;overflow:visible}
+.ys-pick-btns .yeshiva-pic .ya-logo{width:100%}
 .ys-pick-btns .ya-logo path{fill:var(--mark)}
 .yeshiva-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-4);aspect-ratio:1;min-width:0;padding:var(--sp-4);
   background:var(--card);border:2px solid var(--hdr-line);border-radius:var(--r-5);color:var(--mark);font-family:'Heebo',sans-serif;cursor:pointer;

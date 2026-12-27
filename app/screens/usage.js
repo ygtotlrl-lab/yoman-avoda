@@ -326,8 +326,8 @@ function _spot(w, h) { return { x: w / 2, y: h / 2, r: Math.min(w * 0.27, h * 0.
 function _soundIs() { return lsGet(US_SND) === '1'; }
 // בכל הפעלה — המנגינה הבאה בתור
 function _soundPlay() { var n = +lsGet(US_TUNE, '0') || 0; lsSet(US_TUNE, String((n + 1) % TUNES.length)); soundOn(n); }
-function _soundBtn() { var b = _el('us-snd'), on = _soundIs(); b.innerHTML = icon(on ? 'sound' : 'mute'); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'השתקה' : 'צליל רקע'; }
-function _devBtn() { var b = _el('us-dev'); b.innerHTML = icon(_devOn ? 'phone' : 'people'); b.classList.toggle('is-on', _devOn); b.setAttribute('aria-pressed', String(_devOn)); b.title = _devOn ? 'הצגת שמות האנשים' : 'הצגת מכשירים במקום שמות'; _el('us-grid-h').textContent = _devOn ? 'כל מכשיר בכל אפליקציה' : 'כל אחד בכל אפליקציה'; }
+function _soundBtn() { var b = _el('us-snd'), on = _soundIs(); b.innerHTML = icon(on ? 'sound' : 'mute'); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'השתקה' : 'צליל רקע'; }
+function _devBtn() { var b = _el('us-dev'); b.innerHTML = icon(_devOn ? 'people' : 'phone'); /* האייקון — מה שהלחיצה תציג */ b.setAttribute('aria-pressed', String(_devOn)); b.title = _devOn ? 'הצגת שמות האנשים' : 'הצגת מכשירים במקום שמות'; _el('us-grid-h').textContent = _devOn ? 'כל מכשיר בכל אפליקציה' : 'כל אחד בכל אפליקציה'; }
 function _clock() { var e = _el('us-clk'); if (e) e.textContent = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jerusalem' }); }
 
 function _status() {
@@ -483,8 +483,8 @@ function _sheetOff() { var o = _el('us-ov'); if (o) o.innerHTML = ''; }
 var _SKEL = '<div class="us-sk h1"></div><div class="us-sk c"></div><div class="us-sk c"></div>';
 function screenUsageHTML() {
   function pill(u, id, t) { return '<button class="us-pill" id="' + id + '" data-act="usage" data-u="' + u + '">' + t + '</button>'; }
-  return '<div class="us-w"><div class="us-hd"><button class="us-back" data-act="usage" data-u="close" aria-label="חזרה">' + icon('close') + '</button><h1 lang="en" dir="ltr">' + esc(MSG_USAGE_TITLE) + '</h1>' +
-    '<div class="us-live" id="us-live"><button id="us-snd" class="us-ref" data-act="usage" data-u="sound" aria-label="צליל רקע"></button><button id="us-dev" class="us-ref" data-act="usage" data-u="dev" aria-label="מכשירים במקום שמות"></button><span class="us-pulse"></span><div><b id="us-clk"></b><span id="us-upd" aria-live="polite"></span></div></div></div>' +
+  return '<div class="us-w"><div class="us-hd"><h1 lang="en" dir="ltr">' + esc(MSG_USAGE_TITLE) + '</h1>' +
+    '<div class="us-live" id="us-live"><button id="us-snd" class="us-ref" data-act="usage" data-u="sound" aria-label="צליל רקע"></button><button id="us-dev" class="us-ref" data-act="usage" data-u="dev" aria-label="מכשירים במקום שמות"></button><span class="us-pulse"></span><div><b id="us-clk"></b><span id="us-upd" aria-live="polite"></span></div><button class="us-back" data-act="usage" data-u="close" aria-label="חזרה">' + icon('close') + '</button></div></div>' +
     '<div class="us-miss" id="us-miss" hidden></div>' +
     '<div class="us-deck"><div class="us-hero" id="us-hero"><canvas class="us-globe" id="us-globe" aria-hidden="true"></canvas><div class="us-side" id="us-now-r"></div><div class="us-side" id="us-now-l"></div></div><div class="us-now" id="us-now"></div>' +
     US_METS.map(function (m) { return '<button class="us-k k-' + m[0] + '" id="us-k-' + m[0] + '" data-act="usage" data-u="m:' + m[0] + '"><span>' + m[1] + '</span><b>–</b><small></small><span class="us-sp"></span></button>'; }).join('') +
