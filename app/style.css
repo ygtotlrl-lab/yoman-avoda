@@ -188,13 +188,13 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .is-hidden{display:none !important}
 
 /* ── מסכים ──
-   מסך בחירת הישיבה: לבן ונקי; למעלה, במרכז — אייקון האפליקציה, השם והיום, ומתחתיו שלושה חלקים בכותרות קטנות.
+   מסך בחירת הישיבה: על רקע האפליקציה, וכל הכפתורים — כרטיסים לבנים באותה צורה; למעלה, במרכז — אייקון האפליקציה, השם והיום, ומתחתיו שלושה חלקים בכותרות קטנות.
    דרגתו תפריט ולא נעילה — הוא פותח דיאלוג, וחלון דו-שיח שנפתח מדרגת נעילה קיים ב-DOM ואינו נראה. */
-.yeshiva-select{position:fixed;inset:0;z-index:var(--z-3);background:var(--card);
+.yeshiva-select{position:fixed;inset:0;z-index:var(--z-3);background:var(--bg);
   color:var(--text);display:flex;align-items:stretch;justify-content:center;
   font-family:'Heebo',sans-serif;direction:rtl;padding:calc(14*var(--u) + env(safe-area-inset-top,0px)) var(--sp-7) calc(14*var(--u) + env(safe-area-inset-bottom,0px));overflow:auto;
   /* כל המסך הראשי בלי גלילה: יחידה אחת שנגזרת מגובה המסך, וכל המידות כאן בכפולות שלה — הכל קטן וגדל באותו יחס */
-  --u:max(.68px,min(calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/600),calc(100vw/340),1.3px));}
+  --ys-line:color-mix(in srgb,var(--border) 60%,transparent);--u:max(.68px,min(calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/600),calc(100vw/340),1.3px));}
 /* כלל ה-id שמעל גובר על .is-hidden בסגוליות — ולכן מצב הסגירה נכתב כאן. */
 .yeshiva-select.is-hidden{display:none;}
 .ys-pick-card{width:100%;max-width:calc(352*var(--u));text-align:center;margin:0 auto;display:flex;flex-direction:column}
@@ -212,19 +212,22 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 #modal-body .ys-notes-txt{min-height:min(52vh,460px);box-sizing:border-box;padding:var(--sp-5);font-size:var(--fs-3);line-height:1.6;color:var(--text)}
 .ys-pick-mark{width:calc(33*var(--u));height:calc(32.5*var(--u));display:block;fill:#fff;overflow:visible}
 .ys-pick-h1{font-family:'Frank Ruhl Libre',serif;font-size:calc(28*var(--u));font-weight:900;color:var(--mark);line-height:1.1;margin:0;padding:0}
-/* דשבורד — הכפתור המלא; טיוטת עבודה — רך */
-.ys-pick-wides{display:grid;gap:calc(8*var(--u))}
-.ys-pick-wide{width:100%;display:flex;align-items:center;gap:calc(11*var(--u));padding:calc(12*var(--u)) calc(16*var(--u));font-family:'Heebo',sans-serif;font-size:calc(15*var(--u));font-weight:700;
-  color:var(--mark);background:var(--brand-soft);border:0;border-radius:calc(15*var(--u));cursor:pointer;transition:filter var(--dur-3)}
-.ys-pick-aside{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-4)}
-.ys-pick-alt{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);padding:calc(10*var(--u)) var(--sp-1);font-family:'Heebo',sans-serif;font-size:calc(11.5*var(--u));font-weight:600;line-height:1.25;
-  color:var(--text-2);background:none;border:1.5px solid var(--border);border-radius:calc(14*var(--u));cursor:pointer;transition:background var(--dur-3)}
+/* כרטיס אחד לכל הכפתורים שבמסך — לבן, אותן פינות ואותו צל */
+:is(.ys-pick-btns .yeshiva-tile,.ys-pick-wide,.ys-pick-alt){background:var(--card);border:1px solid var(--ys-line);border-radius:calc(18*var(--u));box-shadow:0 1px 2px var(--shadow),0 calc(6*var(--u)) calc(16*var(--u)) var(--shadow);
+  font-family:'Heebo',sans-serif;color:var(--mark);cursor:pointer;transition:transform var(--dur-3),border-color var(--dur-3)}
+:is(.ys-pick-btns .yeshiva-tile,.ys-pick-wide,.ys-pick-alt):active{transform:scale(.98)}
+/* דשבורד וטיוטת עבודה — שני כרטיסים שווים, מתחת לשני המוסדות */
+.ys-pick-wides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-5)}
+.ys-pick-wide{display:flex;align-items:center;gap:calc(8*var(--u));padding:calc(10*var(--u));font-size:calc(13.5*var(--u));font-weight:700;white-space:nowrap}
+[hidden]+.ys-pick-wide{grid-column:1/-1}
+.ys-pick-wide .ys-alt-ic{width:calc(32*var(--u));height:calc(32*var(--u));border-radius:calc(11*var(--u));background:var(--brand-soft);align-items:center;justify-content:center;flex:none}
+.ys-pick-aside{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-5)}
+.ys-pick-alt{display:flex;flex-direction:column;align-items:center;gap:calc(6*var(--u));padding:calc(12*var(--u)) var(--sp-1) calc(10*var(--u));font-size:calc(11.5*var(--u));font-weight:600;line-height:1.25;color:var(--text-2)}
 .ys-alt-ic{color:var(--brand-ink);display:flex}
-.ys-alt-ic .ico{width:calc(21*var(--u));height:calc(21*var(--u))}
-.ys-pick-wide.is-main{background:var(--deep-1);color:#fff}.is-main .ys-alt-ic{color:#BFD6F5}
+.ys-alt-ic .ico{width:calc(20*var(--u));height:calc(20*var(--u))}
 :is(.ys-pick-wide,.ys-pick-alt):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 /* :hover רק במכשיר עם ריחוף — במגע הוא נשאר על הרכיב אחרי הלחיצה */
-@media (hover:hover){.ys-pick-wide:hover{filter:brightness(1.06)}.ys-pick-alt:hover{background:var(--brand-soft)}}
+@media (hover:hover){:is(.ys-pick-wide,.ys-pick-alt):hover{border-color:var(--brand-ink)}}
 
 /* ── דשבורד ── מסך מלא מעל המסך הראשי, כמו מסך של חדר בקרה: כהה תמיד, בשתי הערכות; הגבהים נכתבים בקוד, והתנועה כאן */
 .usage{color-scheme:dark;--bg:#050B16;--card:#0B182B;--card-2:#142640;--text:#E8F0FB;--text-2:#9FB4D0;--text-3:#6C84A3;--border:#1B3150;
@@ -523,11 +526,11 @@ html:has(.usage){background:#050B16}
 .subs-lbl{color:var(--text-3);font-size:var(--fs-1);margin:var(--sp-2) 0 var(--sp-1) 0}
 .task-add-row{margin-top:var(--sp-4)}
 .yeshiva-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-5)}
-/* במסך הראשי — שני המוסדות באריחים רכים, והסמל בעיגול לבן */
+/* במסך הראשי — שני המוסדות, והסמל בעיגול תכלת */
 .yeshiva-list.ys-pick-btns{grid-template-columns:repeat(2,minmax(0,1fr))}
-.ys-pick-btns .yeshiva-tile{aspect-ratio:auto;gap:calc(7*var(--u));padding:calc(14*var(--u)) var(--sp-4) calc(12*var(--u));background:var(--brand-soft);border-color:transparent;border-radius:calc(20*var(--u))}
+.ys-pick-btns .yeshiva-tile{aspect-ratio:auto;gap:calc(7*var(--u));padding:calc(14*var(--u)) var(--sp-4) calc(12*var(--u))}
 .ys-pick-btns .yeshiva-nm{font-size:calc(16.5*var(--u))}
-.ys-pick-btns .yeshiva-pic{width:calc(96*var(--u));max-width:none;border-radius:50%}
+.ys-pick-btns .yeshiva-pic{width:calc(96*var(--u));max-width:none;border-radius:50%;background:#EAF1FB}
 .ys-pick-btns .yeshiva-pic .ya-logo{width:92%}
 .yeshiva-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-4);aspect-ratio:1;min-width:0;padding:var(--sp-4);
   background:var(--card);border:2px solid var(--hdr-line);border-radius:var(--r-5);color:var(--mark);font-family:'Heebo',sans-serif;cursor:pointer;

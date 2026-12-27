@@ -38,7 +38,7 @@ function screenPickHTML() {
     }).join('')}</div>
     <h2 class="ys-pick-lbl">כלים</h2>
     <div class="ys-pick-wides">
-      <button class="ys-pick-wide is-main" id="usage-btn" data-act="usage" data-u="open" hidden><span class="ys-alt-ic">${icon('chart')}</span>${esc(MSG_USAGE)}</button>
+      <button class="ys-pick-wide" id="usage-btn" data-act="usage" data-u="open" hidden><span class="ys-alt-ic">${icon('chart')}</span>${esc(MSG_USAGE)}</button>
       <button class="ys-pick-wide" data-act="dev-notes"><span class="ys-alt-ic">${icon('edit')}</span>${esc(MSG_DEV_NOTES)}</button>
     </div>
     <h2 class="ys-pick-lbl">טבלאות</h2>
