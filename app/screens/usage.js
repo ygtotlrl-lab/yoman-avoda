@@ -320,7 +320,13 @@ function _nowDraw() {
   _el('us-now').innerHTML = a.slice(US_SIDE * 2).join('');
   if (_globe) _globe.links();
 }
+// הגלולה שמתחת לתקופה הנבחרת — מקומה ורוחבה
+function _perThumb() {
+  var c = _el('us-per'), b = c && c.querySelector('.is-on'); if (!b) return;
+  c.style.setProperty('--x', b.offsetLeft + 'px'); c.style.setProperty('--w', b.offsetWidth + 'px');
+}
 function _links() {
+  _perThumb();
   var b = _el('us-globe').getBoundingClientRect(), mid = b.left + b.width / 2;
   return Array.from(document.querySelectorAll('.us-side .us-av')).map(function (e) {
     var r = e.getBoundingClientRect(), right = r.left > mid;
@@ -350,6 +356,7 @@ function _draw() {
     var k = b.getAttribute('data-u').slice(4);
     b.classList.toggle('is-on', k === U.per); b.setAttribute('aria-pressed', String(k === U.per));
   });
+  _perThumb();
   var dn = _el('us-day'); dn.hidden = U.per !== 'day';
   var ready = !!U.rows && (U.lo <= Math.max(_range()[0], U.start));
   body.hidden = !ready; sk.hidden = ready;
