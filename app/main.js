@@ -31,7 +31,7 @@ import { clearAll, delEntry, dupEntry, editEntry, renderLog, saveDupEntry, saveE
          screenLogHTML } from './screens/log.js';
 import { GAUTH_ACTIONS, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
 import { USAGE_LS_KEYS, usageAct, usagePreload } from './screens/usage.js';
-import { DEV_NOTES_KEYS, INF_KEYS, devNotesInput, devNotesLoad, devNotesOpen, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll, yaMarkSVG } from './screens/pick.js';
+import { DEV_NOTES_KEYS, INF_KEYS, devNotesInput, devNotesLoad, devNotesOpen, devNotesSave, homeDay, screenPickHTML, yaInfraOpen, yaInfraToggleAll, yaMarkSVG } from './screens/pick.js';
 import { addSub, addTask, editSubInline, editTaskInline, removeSub, removeTask,
          renderSettings, saveCatName, saveSettings, saveSubInline, saveTaskInline,
          screenSettingsHTML } from './screens/settings.js';
@@ -477,7 +477,7 @@ function yaPickYeshiva() {
 function yaShowHome() {
   showEl(document.getElementById('yeshivaSelect'), true);
   shellBare(true);
-  devNotesLoad();
+  homeDay(); devNotesLoad();
 }
 
 // אין אישור שני — הבחירה בבורר היא האישור.
@@ -530,6 +530,7 @@ window.bootOk();
 await gauthGate();
 usagePreload();
 devNotesLoad();
+document.addEventListener('visibilitychange', function () { if (!document.hidden) homeDay(); });
 
 // הגדרות ושורות יומן נבנים מחדש, ולכן הציור עובר ב-pullRender — שדה פתוח בהם היה נמחק.
 function yaPullDraw() {

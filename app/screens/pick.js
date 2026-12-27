@@ -10,30 +10,43 @@ import { richHTML } from '../../core/rich.js';
 import { lsGet, lsSet } from '../../core/storage.js';
 import { getSB } from '../domain.js';
 import { gauthUser } from '../../core/gauth.js';
+import { hebrewDate } from '../../core/hebrew.js';
 
 // סמל היומן — במסך הבחירה ובאריח «מסך ראשי» שבחלון ההחלפה.
 function yaMarkSVG(cls) {
   return `<svg class="${cls}" viewBox="0 0 268 264" aria-hidden="true" focusable="false"><rect x="72" y="0" width="196" height="48" rx="24" opacity="0.6"></rect><rect x="0" y="72" width="268" height="48" rx="24" opacity="0.73"></rect><rect x="28" y="144" width="240" height="48" rx="24" opacity="0.87"></rect><rect x="114" y="216" width="154" height="48" rx="24" opacity="1"></rect></svg>`;
 }
 
+// היום שמתחת לשם — היום בשבוע והתאריך העברי; מתחדש בחזרה למסך, גם אחרי חצות
+function homeDay() { var e = document.getElementById('ys-pick-day'); if (e) e.textContent = _dayText(); }
+function _dayText() { return 'יום ' + new Date().toLocaleDateString('he-IL', { weekday: 'long' }).replace(/^יום /, '') + ' · ' + hebrewDate(); }
+
 // מציג הטבלאות במסך הבחירה ולא בתוך הישיבה — הן של הארגון, ומסך שנפתח מתוך מוסד נקרא כמתאר אותו.
 function screenPickHTML() {
   return `
 <div id="yeshivaSelect" class="yeshiva-select">
   <div class="ys-pick-card">
-    ${yaMarkSVG('ys-pick-mark')}
-    <h1 class="ys-pick-h1">יומן עבודה</h1>
+    <div class="ys-pick-top">
+      <span class="ys-pick-tile">${yaMarkSVG('ys-pick-mark')}</span>
+      <h1 class="ys-pick-h1">יומן עבודה</h1>
+      <div class="ys-pick-day" id="ys-pick-day">${esc(_dayText())}</div>
+    </div>
+    <div class="ys-pick-body">
+    <h2 class="ys-pick-lbl">מוסדות</h2>
     <div class="yeshiva-list ys-pick-btns">${YESHIVOT.map(function (y) {
       return '<button class="yeshiva-tile" data-act="pick-yeshiva" data-yeshiva="' + y.id + '"><span class="yeshiva-pic">' + yaLogoSVG(y.id) + '</span><span class="yeshiva-nm">' + esc(y.name) + '</span></button>';
     }).join('')}</div>
+    <h2 class="ys-pick-lbl">כלים</h2>
     <div class="ys-pick-wides">
-      <button class="ys-pick-wide" id="usage-btn" data-act="usage" data-u="open" hidden><span class="ys-alt-ic">${icon('chart')}</span>${esc(MSG_USAGE)}</button>
+      <button class="ys-pick-wide is-main" id="usage-btn" data-act="usage" data-u="open" hidden><span class="ys-alt-ic">${icon('chart')}</span>${esc(MSG_USAGE)}</button>
       <button class="ys-pick-wide" data-act="dev-notes"><span class="ys-alt-ic">${icon('edit')}</span>${esc(MSG_DEV_NOTES)}</button>
     </div>
+    <h2 class="ys-pick-lbl">טבלאות</h2>
     <div class="ys-pick-aside">
       <button class="ys-pick-alt" data-act="inf-open" data-doc="table"><span class="ys-alt-ic">${icon('table')}</span>${esc(MSG_INFRA_TABLE)}</button>
       <button class="ys-pick-alt" data-act="inf-open" data-doc="reasons"><span class="ys-alt-ic">${icon('bulb')}</span>${esc(MSG_REASONS_TABLE)}</button>
       <button class="ys-pick-alt" data-act="inf-open" data-doc="wrappers"><span class="ys-alt-ic">${icon('wrap')}</span>${esc(MSG_WRAP_TABLE)}</button>
+    </div>
     </div>
   </div>
 </div>
@@ -292,4 +305,4 @@ async function devNotesPush(v) {
   } catch (e) { console.warn('[dev-notes] שמירה', errMsg(e)); _devSt('נשמר במכשיר'); }
 }
 
-export { DEV_NOTES_KEYS, INF_KEYS, devNotesInput, devNotesLoad, devNotesOpen, devNotesSave, screenPickHTML, yaInfraOpen, yaInfraToggleAll, yaMarkSVG };
+export { DEV_NOTES_KEYS, INF_KEYS, devNotesInput, devNotesLoad, devNotesOpen, devNotesSave, homeDay, screenPickHTML, yaInfraOpen, yaInfraToggleAll, yaMarkSVG };
