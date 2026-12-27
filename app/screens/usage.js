@@ -57,8 +57,6 @@ function _prev() {
   else return null;
   return a < U.start ? null : [a, b];
 }
-// מתי תהיה תקופה קודמת מלאה
-function _prevFrom() { return _dLbl(_h(U.start + (U.per === '7' ? 13 : 59) * 24 + 12).d); }
 function _buckets(r) {
   var o = [], h;
   if (r[1] - r[0] < 26) { for (h = r[0]; h <= r[1]; h++) o.push({ a: h, b: h, l: _hLbl(_h(h).h) }); return o; }
@@ -380,7 +378,7 @@ function _draw() {
     var dl = _delta(C[k], P ? P[k] : 0, !!P);
     e.querySelector('small').textContent = dl; e.title = dl ? _prevLbl() : '';
   });
-  _el('us-cmp').textContent = P ? 'האחוזים והקו האפור — ' + _prevLbl() : U.per === '7' || U.per === '30' ? 'ההשוואה לתקופה הקודמת — מ-' + _prevFrom() + ', כשתהיה תקופה קודמת מלאה' : '';
+  _el('us-cmp').textContent = P ? 'האחוזים והקו האפור — ' + _prevLbl() : '';
 
   // ציר הזמן — והתקופה הקודמת כקו אפור
   var tk = U.m === 'time' ? 'u' : 'a', apps = Object.keys(US_APPS);
