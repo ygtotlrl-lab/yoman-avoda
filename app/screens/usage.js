@@ -13,7 +13,7 @@ import { icon } from '../icons.js';
 import { getSB } from '../domain.js';
 
 var US_APPS = { 'hanhala-ruchanit': 'הנהלה רוחנית', 'gius': 'גיוס', 'yoman-avoda': 'יומן עבודה', 'gius-rag': 'גיוס · רמת אביב ג׳', 'ha-kupa': 'הקופה', 'shiurim': 'שיעורים', 'schar-limud': 'שכר לימוד' };
-var US_PERS = [['today', 'היום'], ['24', '24 שעות'], ['7', '7 ימים'], ['30', '30 יום'], ['day', 'יום מסוים']];
+var US_PERS = [['today', 'היום'], ['24', '24 שעות'], ['7', '7 ימים'], ['30', '30 יום'], ['all', 'משחר ההיסטוריה'], ['day', 'יום מסוים']];
 var US_METS = [['ppl', 'אנשים'], ['dev', 'מכשירים'], ['time', 'זמן מסך'], ['act', 'פעולות']];
 var US_POLL_MS = 30000, US_FULL_MS = 10 * 60000, US_PRE_MS = 5 * 60000, US_TRY_MS = 25000, US_H = 150;
 // המטמון — כל 30 הימים, כך שהמסך נפתח מלא גם בלי רשת; המפתח במרשם המכשיר (LS_CFG.keys)
@@ -45,23 +45,28 @@ function _range() {
   if (U.per === 'today') return [_dayStart(n), n];
   if (U.per === '24') return [n - 23, n];
   if (U.per === 'day') { a = U.day == null ? _dayBack(n, 1) : U.day; var e = a; while (e < n && _h(e + 1).d === _h(a).d) e++; return [a, e]; }
+  if (U.per === 'all') return [s, n];
   return [Math.max(s, _dayBack(n, U.per === '7' ? 6 : 29)), n];
 }
-// התקופה הקודמת — אותו אורך, וב«היום» וביום מסוים — אותן שעות ביום שלפניו; null — לפני תחילת המדידה
+// התקופה הקודמת — המקבילה שלפניה, באותו אורך; ב«היום» וביום מסוים — אותן שעות ביום שלפניו; null — «משחר ההיסטוריה», ותקופה שמתחילה לפני תחילת המדידה (השוואה לחלק מתקופה מטעה)
 function _prev() {
   var r = _range(), a, b;
   if (U.per === 'today' || U.per === 'day') { a = _dayStart(r[0] - 1); b = a + (r[1] - r[0]); }
   else if (U.per === '24') { a = r[0] - 24; b = r[1] - 24; }
-  else if (U.per === '7') { a = _dayBack(r[0], 7); b = a + (r[1] - r[0]); }
+  else if (U.per === '7' || U.per === '30') { a = _dayBack(_dayBack(_nowH(), U.per === '7' ? 6 : 29), Number(U.per)); b = a + (r[1] - r[0]); }
   else return null;
   return a < U.start ? null : [a, b];
 }
+// מתי תהיה תקופה קודמת מלאה
+function _prevFrom() { return _dLbl(_h(U.start + (U.per === '7' ? 13 : 59) * 24 + 12).d); }
 function _buckets(r) {
   var o = [], h;
   if (r[1] - r[0] < 26) { for (h = r[0]; h <= r[1]; h++) o.push({ a: h, b: h, l: _hLbl(_h(h).h) }); return o; }
+  // יותר משלושה חודשים — עמודה לחודש, ובלעדיהם — ליום
+  var mon = r[1] - r[0] > 92 * 24;
   for (h = r[0]; h <= r[1]; h++) {
-    var d = _h(h).d, x = o[o.length - 1];
-    if (x && x.d === d) x.b = h; else o.push({ a: h, b: h, d: d, l: _dLbl(d) });
+    var d = _h(h).d, k = mon ? d.slice(0, 7) : d, x = o[o.length - 1];
+    if (x && x.d === k) x.b = h; else o.push({ a: h, b: h, d: k, mon: mon, l: mon ? Number(k.slice(5)) + '/' + k.slice(2, 4) : _dLbl(d) });
   }
   return o;
 }
@@ -220,14 +225,16 @@ function _need() { var p = _prev(); return Math.min(_range()[0], p ? p[0] : Infi
 async function _load(manual, pre) {
   if (!(U.open || pre) || U.busy) return;
   var n = _nowH(), lo = pre ? _dayBack(n, 29) : _need(), fresh = U.rows && U.full && Date.now() - U.full < US_FULL_MS && U.lo <= Math.max(lo, U.start) && !U.missing.length;
-  var from = fresh && !manual ? Math.max(U.lo, n - 1) : Math.min(lo, U.lo || Infinity, n - 47);
+  // מה שכבר נטען — הרענון המלא מביא את החודשיים האחרונים בלבד
+  var had = U.rows && U.lo <= Math.max(lo, U.start) && !U.missing.length;
+  var from = fresh && !manual ? Math.max(U.lo, n - 1) : had ? Math.max(U.lo, n - 62 * 24) : Math.min(lo, U.lo || Infinity, n - 47);
   if (U.start) from = Math.max(from, U.start);
   var before = U.rows ? _calc(_range()).act : null;
   U.busy = true; _status();
   try {
     var j = await _fetch(from, n + 1);
     _put(j, j.from);
-    if (!fresh || manual) { U.lo = j.from; U.full = Date.now(); }
+    if (!fresh || manual) { U.lo = had ? U.lo : j.from; U.full = Date.now(); }
     _save();
   } catch (e) {
     console.warn('[usage]', errMsg(e));
@@ -296,7 +303,7 @@ function _delta(v, p, has) {
   var d = Math.round((v - p) / p * 100);
   return (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d) + '%';
 }
-function _prevLbl() { return U.per === 'today' ? 'מול אתמול עד השעה הזו' : U.per === '24' ? 'מול היממה הקודמת' : U.per === 'day' ? 'מול היום שלפניו' : 'מול השבוע הקודם'; }
+function _prevLbl() { return U.per === 'today' ? 'מול אתמול עד השעה הזו' : U.per === '24' ? 'מול היממה הקודמת' : U.per === 'day' ? 'מול היום שלפניו' : U.per === '7' ? 'מול השבוע הקודם' : 'מול 30 הימים הקודמים'; }
 
 // מי שנראה ב-3 השעות האחרונות — לכל אדם הרגע האחרון והאפליקציה; המחוברים עכשיו ראשונים, ואחריהם מהאחרון
 function _active() {
@@ -324,8 +331,8 @@ function _links() {
 }
 function _spot(w, h) { return { x: w / 2, y: h / 2, r: Math.min(w * 0.27, h * 0.42) }; }
 function _soundIs() { return lsGet(US_SND) === '1'; }
-// בכל הפעלה — המנגינה הבאה בתור
-function _soundPlay() { var n = +lsGet(US_TUNE, '0') || 0; lsSet(US_TUNE, String((n + 1) % TUNES.length)); soundOn(n); }
+// כל מנגינה שלוש פעמים ברצף, ואז הבאה בתור; ובכל הפעלה — הבאה בתור
+function _soundPlay() { soundOn(+lsGet(US_TUNE, '0') || 0, function (n) { lsSet(US_TUNE, String((n + 1) % TUNES.length)); }); }
 function _soundBtn() { var b = _el('us-snd'), on = _soundIs(); b.innerHTML = icon(on ? 'sound' : 'mute'); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'השתקה' : 'צליל רקע'; }
 function _devBtn() { var b = _el('us-dev'); b.innerHTML = icon(_devOn ? 'people' : 'phone'); /* האייקון — מה שהלחיצה תציג */ b.setAttribute('aria-pressed', String(_devOn)); b.title = _devOn ? 'הצגת שמות האנשים' : 'הצגת מכשירים במקום שמות'; _el('us-grid-h').textContent = _devOn ? 'כל מכשיר בכל אפליקציה' : 'כל אחד בכל אפליקציה'; }
 function _clock() { var e = _el('us-clk'); if (e) e.textContent = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jerusalem' }); }
@@ -350,7 +357,7 @@ function _draw() {
   body.hidden = !ready; sk.hidden = ready;
   if (!ready) { sk.innerHTML = U.err && !U.busy ? '<div class="us-err">' + stIcon('warn') + '<span>' + esc(U.err) + ' — אין נתונים שמורים לתקופה הזו.</span><button class="us-pill" data-act="usage" data-u="refresh">' + icon('retry') + 'נסה שוב</button></div>' : _SKEL; return; }
 
-  var r = _range(), bs = _buckets(r), w = _win(bs), F = _calc(r), C = _calc(w), pr = _prev(), whole = U.play == null && !U.sel, P = pr && whole ? _calc(pr) : null;
+  var r = _range(), bs = _buckets(r), w = _win(bs), F = _calc(r), C = _calc(w), pr = _prev(), P = pr ? _calc([pr[0] + w[0] - r[0], pr[0] + w[1] - r[0]]) : null;
   if (U.per === 'day') {
     var d = _h(r[0]), wd = new Date(r[0] * 3600000).toLocaleDateString('he-IL', { weekday: 'long', timeZone: 'Asia/Jerusalem' });
     _el('us-day-l').textContent = wd + ' · ' + _dLbl(d.d);
@@ -373,7 +380,7 @@ function _draw() {
     var dl = _delta(C[k], P ? P[k] : 0, !!P);
     e.querySelector('small').textContent = dl; e.title = dl ? _prevLbl() : '';
   });
-  _el('us-cmp').textContent = P ? 'האחוזים והקו האפור — ' + _prevLbl() : '';
+  _el('us-cmp').textContent = P ? 'האחוזים והקו האפור — ' + _prevLbl() : U.per === '7' || U.per === '30' ? 'ההשוואה לתקופה הקודמת — מ-' + _prevFrom() + ', כשתהיה תקופה קודמת מלאה' : '';
 
   // ציר הזמן — והתקופה הקודמת כקו אפור
   var tk = U.m === 'time' ? 'u' : 'a', apps = Object.keys(US_APPS);
@@ -449,8 +456,8 @@ function _summary(C, w) {
 
 // מפת החום — יום מול שעה, בתקופה של כמה ימים
 function _heat(bs) {
-  var c = _el('us-heat-c'); c.hidden = !bs[0].d;
-  if (!bs[0].d) return;
+  var c = _el('us-heat-c'); c.hidden = !bs[0].d || bs[0].mon;
+  if (c.hidden) return;
   var g = {}, mx = 1, k = U.m === 'time' ? 'u' : 'a';
   _data()[k].forEach(function (x) { if (x[2] < bs[0].a || (U.app && x[0] !== U.app) || (U.who && x[1] !== U.who)) return; var t = _h(x[2]), q = t.d + '/' + t.h; g[q] = (g[q] || 0) + x[4]; mx = Math.max(mx, g[q]); });
   var s = '<span></span>' + Array.from({ length: 24 }, function (_, h) { return '<small>' + (h % 6 ? '' : h) + '</small>'; }).join('');

@@ -1,15 +1,24 @@
-// app/ambience.js — צליל הרקע של הדשבורד: שלושה ג׳ינגלים של מהדורת חדשות (מ-Pixabay — רישיון לשימוש חופשי), בלופ, ובכל כניסה הבא בתור
+// app/ambience.js — צליל הרקע של הדשבורד: שלושה ג׳ינגלים של מהדורת חדשות (מ-Pixabay — רישיון לשימוש חופשי), כל אחד שלוש פעמים ברצף ואז הבא בתור, וחוזר חלילה
 // הקבצים ברשימת הקליפה (sw.js), ולכן מתנגנים גם בלי רשת; הצליל שותק כשהמסך ברקע.
-var TUNES = ['news1.mp3', 'news2.mp3', 'news3.mp3'];
+var TUNES = ['news1.mp3', 'news2.mp3', 'news3.mp3'], TIMES = 3;
 var _cx = null, _out = null;
 function _vis() { if (_cx) { if (document.hidden) _cx.suspend(); else _cx.resume(); } }
-function soundOn(tune) {
+// tune — הראשונה; onTune — נקראת בכל מנגינה שמתחילה
+function soundOn(tune, onTune) {
   if (_cx || !window.AudioContext) return;
   var cx = _cx = new AudioContext(), out = _out = cx.createGain();
   out.connect(cx.destination); cx.resume();
-  fetch(new URL(TUNES[tune % TUNES.length], import.meta.url)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(function (b) { return cx.decodeAudioData(b); }).then(function (b) {
-    var s = cx.createBufferSource(); s.buffer = b; s.loop = true; s.connect(out); s.start();
-  }).catch(function (e) { console.warn('[ambience]', e); });
+  function play(n) {
+    n %= TUNES.length;
+    fetch(new URL(TUNES[n], import.meta.url)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(function (b) { return cx.decodeAudioData(b); }).then(function (b) {
+      if (_cx !== cx) return;
+      var s = cx.createBufferSource(), t = cx.currentTime + 0.05;
+      s.buffer = b; s.loop = true; s.connect(out); s.start(t); s.stop(t + b.duration * TIMES);
+      s.onended = function () { if (_cx === cx) play(n + 1); };
+      onTune(n);
+    }).catch(function (e) { console.warn('[ambience]', e); });
+  }
+  play(tune);
   document.addEventListener('visibilitychange', _vis);
 }
 function soundOff() {
