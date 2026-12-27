@@ -13,7 +13,7 @@ import { icon } from '../icons.js';
 import { getSB } from '../domain.js';
 
 var US_APPS = { 'hanhala-ruchanit': 'הנהלה רוחנית', 'gius': 'גיוס', 'yoman-avoda': 'יומן עבודה', 'gius-rag': 'גיוס · רמת אביב ג׳', 'ha-kupa': 'הקופה', 'shiurim': 'שיעורים', 'schar-limud': 'שכר לימוד' };
-var US_PERS = [['today', 'היום'], ['24', '24 שעות'], ['7', '7 ימים'], ['30', '30 יום'], ['all', 'משחר ההיסטוריה'], ['day', 'יום מסוים']];
+var US_PERS = [['24', '24 שעות'], ['7', '7 ימים'], ['30', '30 יום'], ['all', 'משחר ההיסטוריה'], ['day', 'יום מסוים']];
 var US_METS = [['ppl', 'אנשים'], ['dev', 'מכשירים'], ['time', 'זמן מסך'], ['act', 'פעולות']];
 var US_POLL_MS = 30000, US_FULL_MS = 10 * 60000, US_PRE_MS = 5 * 60000, US_TRY_MS = 25000, US_H = 150;
 // המטמון — כל 30 הימים, כך שהמסך נפתח מלא גם בלי רשת; המפתח במרשם המכשיר (LS_CFG.keys)
@@ -42,16 +42,15 @@ function _hLbl(h) { return h + ':00'; }
 
 function _range() {
   var n = _nowH(), s = U.start || 0, a;
-  if (U.per === 'today') return [_dayStart(n), n];
   if (U.per === '24') return [n - 23, n];
-  if (U.per === 'day') { a = U.day == null ? _dayBack(n, 1) : U.day; var e = a; while (e < n && _h(e + 1).d === _h(a).d) e++; return [a, e]; }
+  if (U.per === 'day') { a = U.day; var e = a; while (e < n && _h(e + 1).d === _h(a).d) e++; return [a, e]; }
   if (U.per === 'all') return [s, n];
   return [Math.max(s, _dayBack(n, U.per === '7' ? 6 : 29)), n];
 }
-// התקופה הקודמת — המקבילה שלפניה, באותו אורך; ב«היום» וביום מסוים — אותן שעות ביום שלפניו; null — «משחר ההיסטוריה», ותקופה שמתחילה לפני תחילת המדידה (השוואה לחלק מתקופה מטעה)
+// התקופה הקודמת — המקבילה שלפניה, באותו אורך; ביום מסוים — אותן שעות ביום שלפניו; null — «משחר ההיסטוריה», ותקופה שמתחילה לפני תחילת המדידה (השוואה לחלק מתקופה מטעה)
 function _prev() {
   var r = _range(), a, b;
-  if (U.per === 'today' || U.per === 'day') { a = _dayStart(r[0] - 1); b = a + (r[1] - r[0]); }
+  if (U.per === 'day') { a = _dayStart(r[0] - 1); b = a + (r[1] - r[0]); }
   else if (U.per === '24') { a = r[0] - 24; b = r[1] - 24; }
   else if (U.per === '7' || U.per === '30') { a = _dayBack(_dayBack(_nowH(), U.per === '7' ? 6 : 29), Number(U.per)); b = a + (r[1] - r[0]); }
   else return null;
@@ -301,7 +300,7 @@ function _delta(v, p, has) {
   var d = Math.round((v - p) / p * 100);
   return (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d) + '%';
 }
-function _prevLbl() { return U.per === 'today' ? 'מול אתמול עד השעה הזו' : U.per === '24' ? 'מול היממה הקודמת' : U.per === 'day' ? 'מול היום שלפניו' : U.per === '7' ? 'מול השבוע הקודם' : 'מול 30 הימים הקודמים'; }
+function _prevLbl() { return U.per === '24' ? 'מול היממה הקודמת' : U.per === 'day' ? 'מול היום שלפניו' : U.per === '7' ? 'מול השבוע הקודם' : 'מול 30 הימים הקודמים'; }
 
 // מי שנראה ב-3 השעות האחרונות — לכל אדם הרגע האחרון והאפליקציה; המחוברים עכשיו ראשונים, ואחריהם מהאחרון
 function _active() {
@@ -605,7 +604,7 @@ function usageAct(el) {
   if (k === 'app') U.app = U.app === v ? null : v;
   if (k === 'only') { U.who = U.who === v ? null : v; _sheetOff(); }
   if (k === 'clear') { _stop(); U.sel = U.app = U.who = null; }
-  if (k === 'per') { _stop(); U.per = v; U.sel = null; if (v === 'day' && U.day == null) U.day = _dayBack(_nowH(), 1); }
+  if (k === 'per') { _stop(); U.per = v; U.sel = null; if (v === 'day') U.day = _dayStart(_nowH()); }
   if (k === 'day') { _stop(); U.sel = null; var r = _range(); U.day = v === '-1' ? Math.max(U.start, _dayStart(r[0] - 1)) : Math.min(_dayStart(_nowH()), r[1] + 1); }
   _draw();
   if ((k === 'per' || k === 'day') && _need() < U.lo && U.lo > U.start) _load();
