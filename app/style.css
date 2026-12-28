@@ -309,18 +309,19 @@ html:has(.usage){background:#050B16}
 @keyframes us-ring{0%{opacity:1;transform:scale(.94)}100%{opacity:.25;transform:scale(1.07)}}
 /* ארבעת המספרים — כרטיסים שבוחרים את המדד; קו המגמה בתחתית */
 /* המדדים — הסט של Okabe ו-Ito: התקן המקובל לצבעי נתונים שנבדלים זה מזה גם בעיוורון צבעים; בערכים המקוריים */
-.k-ppl{--k:#56B4E9}.k-dev{--k:#CC79A7}.k-time{--k:#009E73}.k-act{--k:#E69F00}
+.k-ppl{--k:#56B4E9}.k-time{--k:#CC79A7}.k-dev{--k:#009E73}.k-act{--k:#E69F00}
 .usage .us-k{background:linear-gradient(180deg,#0E1F37,var(--card));border:1px solid var(--us-line);text-align:start;padding:var(--sp-5) var(--sp-5) 34px;position:relative;overflow:hidden;transition:border-color var(--dur-3)}
 .usage .us-k.is-on{border-color:color-mix(in srgb,var(--k) 75%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--k) 45%,transparent),0 0 22px color-mix(in srgb,var(--k) 16%,transparent)}
 .us-k>span:first-child{display:block;color:var(--text-2)}
 .us-k b{font-size:var(--fs-6);font-weight:700;line-height:1.15;color:var(--k);font-variant-numeric:tabular-nums}
 .us-k small{margin-inline-start:var(--sp-3);font-size:var(--fs-1);font-weight:700;color:var(--text-2);white-space:nowrap}
-.us-sp{position:absolute;inset:auto 0 0;height:30px}
+.us-sp{position:absolute;inset:auto 0 0 12px;height:30px}
 .us-spark{width:100%;height:100%;display:block}.us-spark .f{fill:color-mix(in srgb,var(--k) 11%,transparent)}.us-spark .l{fill:none;stroke:var(--k);stroke-width:1.6;vector-effect:non-scaling-stroke}
-/* האור שעובר על הקו, מימין לשמאל כמו הזמן, והנקודה הפועמת שבקצהו */
-.us-sp::after{content:"";position:absolute;inset:0 auto 0 100%;width:64px;background:linear-gradient(to right,transparent,color-mix(in srgb,var(--k) 26%,transparent) 30%,transparent);-webkit-mask:linear-gradient(to top,#000,transparent);mask:linear-gradient(to top,#000,transparent);animation:us-sweep 5s linear infinite}
+/* האור שעובר בשטח הגרף, מימין לשמאל כמו הזמן ובגובה הקו, והנקודה הפועמת שבקצהו */
+.us-sw{position:absolute;inset:0}
+.us-sw::after{content:"";position:absolute;inset:0 auto 0 100%;width:64px;background:linear-gradient(to right,transparent,color-mix(in srgb,var(--k) 50%,transparent) 30%,transparent);animation:us-sweep 5s linear infinite}
 @keyframes us-sweep{to{left:-70px}}
-.us-tipdot{position:absolute;left:0;width:7px;height:7px;margin:-3.5px 0 0 1px;border-radius:50%;background:var(--k);animation:us-beat 1.6s infinite}
+.us-tipdot{position:absolute;left:0;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--k);animation:us-beat 1.6s infinite}
 @keyframes us-beat{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--k) 60%,transparent)}70%,100%{box-shadow:0 0 0 8px transparent}}
 .us-flash{position:absolute;inset-inline-end:var(--sp-5);top:var(--sp-4);color:var(--ok);font-weight:800;animation:us-up 1.8s forwards}
 @keyframes us-up{0%{opacity:0;transform:translateY(8px)}20%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
@@ -371,6 +372,10 @@ html:has(.usage){background:#050B16}
 .us-x{margin-inline-start:auto;width:38px;height:38px;display:grid;place-items:center}
 .us-rw{display:grid;grid-template-columns:118px 1fr auto;gap:var(--sp-4);align-items:center;margin:var(--sp-4) 0;font-variant-numeric:tabular-nums}
 .us-rw div{height:13px;border-radius:var(--r-3);background:var(--card-2);overflow:hidden}.us-rw i{display:block;height:100%;background:var(--a);box-shadow:inset 0 0 0 1px var(--al);border-radius:var(--r-3)}
+.us-li{display:flex;align-items:baseline;gap:var(--sp-4) var(--sp-5);padding:var(--sp-4) 0;border-bottom:1px solid var(--us-line)}
+.us-li span{display:inline-flex;align-items:center;gap:var(--sp-3);font-weight:700}.us-li span i{width:10px;height:10px;border-radius:50%;background:var(--a);box-shadow:0 0 0 1.5px var(--al)}
+.us-li small{margin-inline-start:auto;color:var(--text-2);font-variant-numeric:tabular-nums}
+.us-li2{display:block}.us-li2 div{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-5);margin-top:var(--sp-2)}.us-li2 span{font-weight:400;color:var(--text-2)}
 .us-sheet h4{margin-top:var(--sp-6)}
 .us-hrs{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;margin-top:var(--sp-3)}
 .us-hrs-ax{display:flex;justify-content:space-between;color:var(--text-2);font-size:var(--fs-1);margin-bottom:var(--sp-6)}
