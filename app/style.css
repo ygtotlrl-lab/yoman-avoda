@@ -202,7 +202,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .ys-pick-day{font-size:calc(12.5*var(--u));color:var(--text-2)}
 .ys-pick-body{margin:auto 0}
 .ys-pick-lbl{font-family:'Heebo',sans-serif;font-size:calc(11.5*var(--u));font-weight:700;color:var(--text-2);text-align:start;margin:calc(15*var(--u)) calc(4*var(--u)) calc(6*var(--u))}
-/* טיוטת עבודה — בחלון: B ו-U ומצב השמירה בשורת הכותרת, צמודים לשמאל ליד ✕, ומתחתיה שדה טקסט חופשי */
+/* טיוטה — בחלון: B ו-U ומצב השמירה בשורת הכותרת, צמודים לשמאל ליד ✕, ומתחתיה שדה טקסט חופשי */
 #modal-title:has(.ys-notes-bar){flex:1;min-width:0;display:flex;align-items:center}
 .ys-notes-bar{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-4);margin-inline:var(--sp-5)}
 .ys-notes-bar .rich-cmd{flex:none;width:36px;height:34px;font-family:Heebo,sans-serif}
@@ -215,7 +215,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 }
 :is(.ys-pick-btns .yeshiva-tile,.ys-pick-wide,.ys-pick-alt){font-family:'Heebo',sans-serif;color:var(--mark);cursor:pointer;transition:transform var(--dur-3),border-color var(--dur-3)}
 :is(.ys-pick-btns .yeshiva-tile,.ys-pick-wide,.ys-pick-alt):active{transform:scale(.98)}
-/* דשבורד וטיוטת עבודה — כרטיס אחד לשניהם, כל אחד במרכז החצי שלו, וקו דק ביניהם */
+/* דשבורד וטיוטה — כרטיס אחד לשניהם, כל אחד במרכז החצי שלו, וקו דק ביניהם */
 .ys-pick-wides{display:flex}
 .ys-pick-wide{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;border:0;background:none;border-radius:calc(18*var(--u));position:relative;gap:calc(8*var(--u));padding:calc(10*var(--u));font-size:calc(13.5*var(--u));font-weight:700;white-space:nowrap}
 .ys-pick-wide:not([hidden])+.ys-pick-wide::before{content:"";position:absolute;inset-block:22%;inset-inline-start:0;width:1px;background:var(--ys-line)}
