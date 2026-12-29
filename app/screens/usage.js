@@ -370,7 +370,7 @@ function _draw() {
   var dn = _el('us-day'); dn.hidden = U.per !== 'day';
   var ready = !!U.rows && (U.lo <= Math.max(_range()[0], U.start));
   body.hidden = !ready; sk.hidden = ready;
-  if (!ready) { sk.innerHTML = U.err && !U.busy ? '<div class="us-err">' + stIcon('warn') + '<span>' + esc(U.err) + ' — אין נתונים שמורים לתקופה הזו.</span><button class="us-pill" data-act="usage" data-u="refresh">' + icon('retry') + 'נסה שוב</button></div>' : _SKEL; return; }
+  if (!ready) { sk.innerHTML = U.err && !U.busy ? '<div class="us-err">' + stIcon('warn') + '<span>' + esc(U.err) + ' — אין נתונים שמורים לתקופה הזו.</span><button class="us-pill" data-act="usage" data-u="refresh">' + icon('retry') + 'ניסיון נוסף</button></div>' : _SKEL; return; }
 
   var r = _range(), bs = _buckets(r), w = _win(bs), F = _calc(r), C = _calc(w), pr = _prev(), P = pr ? _calc([pr[0] + w[0] - r[0], pr[0] + w[1] - r[0]]) : null;
   if (U.per === 'day') {

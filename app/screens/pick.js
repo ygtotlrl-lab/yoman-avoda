@@ -239,7 +239,7 @@ async function yaInfraOpen(doc) {
     if (had) { toast(MSG_PULL_STALE, null, 'off'); return; }
     document.getElementById('modal-body').innerHTML = '<div class="inf"><div class="inf-err">' +
       stIcon('warn') + 'המשיכה מ-GitHub נכשלה — ' + esc(errMsg(e)) + '</div>' +
-      '<div class="inf-bar"><button data-act="inf-open" data-doc="' + doc + '">' + icon('retry') + 'נסה שוב</button></div></div>';
+      '<div class="inf-bar"><button data-act="inf-open" data-doc="' + doc + '">' + icon('retry') + 'ניסיון נוסף</button></div></div>';
     return;
   }
   if (md === had) return;

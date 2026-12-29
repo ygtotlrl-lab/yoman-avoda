@@ -40,7 +40,7 @@ var MSG_NO_ROWS = 'אין רשומות';
 
 var MSG_IMG_OFFLINE = 'יצירת התמונה לא זמינה — נדרש חיבור לאינטרנט פעם אחת';
 
-var MSG_IMG_FAIL = 'יצירת התמונה נכשלה — נסה שוב';
+var MSG_IMG_FAIL = 'יצירת התמונה נכשלה — נסו שוב';
 
 var MSG_LOCAL_ONLY = 'נשמר במכשיר בלבד — הענן לא עודכן';
 
@@ -68,7 +68,7 @@ var MSG_ALREADY_AT = 'כבר במוסד ';
 
 var MSG_YESHIVA_UNKNOWN = 'הישיבה אינה מוכרת — לא נבחרה';
 
-var MSG_BOOT_FAIL = 'שגיאה בעליית האפליקציה — נסה לרענן';
+var MSG_BOOT_FAIL = 'האפליקציה לא עלתה — רעננו את הדף';
 
 var MSG_NOTHING_TO_SHARE = 'אין רשומות לשיתוף להיום';
 
@@ -76,7 +76,7 @@ var MSG_IMG_PREP = 'מכין תמונה...';
 // דוח שחולק — חלון החלקים: כל חלק בשיתוף משלו, ואינו מתקבץ עם האחרים לאלבום
 var MSG_RP_PARTS = 'שיתוף הדוח בחלקים';
 
-var MSG_EDIT_FORM_CLOSED = 'טופס העריכה נסגר — נסה שוב';
+var MSG_EDIT_FORM_CLOSED = 'טופס העריכה נסגר — נסו שוב';
 
 var MSG_ROW_GONE = 'הרשומה לא נמצאה — לא נשמר';
 
