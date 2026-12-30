@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # tools/publish-apk.py <קובצי apk…> — מפרסם בענף apk את הגרסה האחרונה של כל אפליקציה (טבלת התשתית, «פרסום ה-APK»).
 # הענף — קומיט אחד שנדרס בכל פרסום: מה שבענף ולא נמסר כאן נשאר; מה שנמסר — מחליף. בלי היסטוריה.
-import sys, os, re, json, shutil, subprocess, tempfile
+import sys, os, re, json, hashlib, shutil, subprocess, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def git(*a, cwd=None): return subprocess.run(['git', *a], cwd=cwd or ROOT, check=True, capture_output=True, text=True).stdout
 def badge(f):
@@ -18,7 +18,8 @@ try:
     for f in sys.argv[1:]:
         pkg, vc = badge(f)
         shutil.copy(f, os.path.join(t, pkg + '.apk'))
-        json.dump({'vc': vc, 'apk': pkg + '.apk'}, open(os.path.join(t, pkg + '.json'), 'w'))
+        # הטביעה — האפליקציה בודקת מולה את מה שהורידה, לפני ההתקנה
+        json.dump({'vc': vc, 'apk': pkg + '.apk', 'sha': hashlib.sha256(open(f, 'rb').read()).hexdigest()}, open(os.path.join(t, pkg + '.json'), 'w'))
         print(pkg, vc)
     open(os.path.join(t, 'README.md'), 'w').write('# apk\n\nהגרסה האחרונה של כל אפליקציה — `<החבילה>.apk` ו-`<החבילה>.json`. נכתב ב-`tools/publish-apk.py` שבענף הראשי, ואינו נערך ביד.\n')
     git('checkout', '-q', '--orphan', 'next', cwd=t); git('add', '-A', cwd=t)
