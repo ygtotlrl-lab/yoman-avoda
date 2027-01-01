@@ -531,8 +531,7 @@ function screenUsageHTML() {
     '<div class="us-live" id="us-live"><button id="us-snd" class="us-ref" data-act="usage" data-u="sound" aria-label="צליל רקע"></button><button id="us-dev" class="us-ref" data-act="usage" data-u="dev" aria-label="מכשירים במקום שמות"></button><span class="us-pulse"></span><div><b id="us-clk"></b><span id="us-upd" aria-live="polite"></span></div><button class="us-back" data-act="usage" data-u="close" aria-label="חזרה">' + icon('close') + '</button></div></div>' +
     '<div class="us-miss" id="us-miss" hidden></div>' +
     '<div class="us-who"><div class="us-hero" id="us-hero"><canvas class="us-globe" id="us-globe" aria-hidden="true"></canvas><div class="us-side" id="us-now-r"></div><div class="us-side" id="us-now-l"></div></div><div class="us-now" id="us-now"></div></div>' +
-    '<div class="us-zh"><h2 lang="en" dir="ltr">Statistics</h2></div>' +
-    '<div class="us-deck"><div class="us-ctl"><div class="us-per" id="us-per">' + US_PERS.map(function (p) { return '<button data-act="usage" data-u="per:' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="us-deck"><div class="us-ctl"><h2 class="us-zh" lang="en" dir="ltr">Statistics</h2><div class="us-per" id="us-per">' + US_PERS.map(function (p) { return '<button data-act="usage" data-u="per:' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>' +
     '<div class="us-day" id="us-day" hidden><button id="us-day-p" data-act="usage" data-u="day:-1" aria-label="היום הקודם">›</button><b id="us-day-l"></b><button id="us-day-n" data-act="usage" data-u="day:1" aria-label="היום הבא">‹</button></div></div>' +
     US_METS.map(function (m) { return '<button class="us-k k-' + m[0] + '" id="us-k-' + m[0] + '" data-act="usage" data-u="m:' + m[0] + '"><span>' + m[1] + '</span><b>–</b><small></small><span class="us-sp"></span></button>'; }).join('') + '</div>' +
     '<div id="us-skel">' + _SKEL + '</div><div id="us-body" class="us-body" hidden>' +
