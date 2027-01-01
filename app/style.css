@@ -201,7 +201,9 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);min-height:100vh;color:
 .ys-pick-tile{width:calc(60*var(--u));height:calc(60*var(--u));border-radius:calc(17*var(--u));background:var(--deep-1);display:grid;place-items:center;margin-bottom:calc(4*var(--u))}
 .ys-pick-day{font-size:calc(12.5*var(--u));color:var(--text-2)}
 .ys-pick-body{margin:auto 0}
-.ys-pick-lbl{font-family:'Heebo',sans-serif;font-size:calc(11.5*var(--u));font-weight:700;color:var(--text-2);text-align:start;margin:calc(15*var(--u)) calc(4*var(--u)) calc(6*var(--u))}
+.ys-pick-lbl{font-family:'Heebo',sans-serif;font-size:calc(11.5*var(--u));font-weight:700;color:var(--mark);text-align:start;display:flex;align-items:center;gap:calc(10*var(--u));margin:calc(20*var(--u)) calc(4*var(--u)) calc(7*var(--u))}
+/* הקו שליד כל כותרת — מפריד בין שלושת סוגי הכפתורים, באותה צורה */
+.ys-pick-lbl::after{content:"";flex:1;height:1.5px;background:var(--hdr-line)}
 /* טיוטה — בחלון: B ו-U ומצב השמירה בשורת הכותרת, צמודים לשמאל ליד ✕, ומתחתיה שדה טקסט חופשי */
 #modal-title:has(.ys-notes-bar){flex:1;min-width:0;display:flex;align-items:center}
 .ys-notes-bar{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-4);margin-inline:var(--sp-5)}
@@ -548,7 +550,6 @@ html:has(.usage){background:#050B16}
 .yeshiva-list.ys-pick-btns{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ys-pick-btns .yeshiva-tile{aspect-ratio:auto;gap:calc(4*var(--u));padding:calc(15*var(--u)) var(--sp-4) calc(13*var(--u))}
 /* קו ורווח מבדילים את המוסדות מכל השאר */
-.ys-pick-btns{padding-bottom:calc(20*var(--u));border-bottom:1.5px solid var(--hdr-line)}
 .ys-pick-btns .yeshiva-nm{font-size:calc(16.5*var(--u))}
 .ys-pick-btns .yeshiva-pic{width:calc(88*var(--u));height:calc(84*var(--u));max-width:none;background:none;border-radius:0;overflow:visible}
 .ys-pick-btns .yeshiva-pic .ya-logo{width:100%}

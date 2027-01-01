@@ -241,7 +241,7 @@ async function yaSendRows(rows, ep) {
   // היעדר לקוח נרשם ככשל רשת ולא ככשל סמכותי — השורה כלל לא נשלחה, והסימון חייב להישאר.
   if (!sb) throw new Error('failed to reach cloud');
   if (ctxStale(ep)) throw new Error('failed to reach cloud');
-  var res = await netTimeout(sb.from(YA_ROWS_TABLE).upsert(rows, { onConflict: 'client_id' }));
+  var res = await netTimeout(sb.from(YA_ROWS_TABLE).upsert(rows, { onConflict: 'client_id', defaultToNull: false }));
   if (!res || res.error) return res || { error: { message: 'upsert failed' } };
   return {};
 }
