@@ -67,13 +67,11 @@ var ASSETS = [
   './logos/wrappers/complete.png',
   './logos/wrappers/duet.png',
   './logos/wrappers/firebase.png',
-  './logos/wrappers/gezalt.png',
   './logos/wrappers/github.png',
   './logos/wrappers/kupas.png',
   './logos/wrappers/luach.png',
   './logos/wrappers/maayan.png',
   './logos/wrappers/mzt.png',
-  './logos/wrappers/nedavot.png',
   './logos/wrappers/supabase.png',
   './logos/wrappers/tchelet.png'
 ];
